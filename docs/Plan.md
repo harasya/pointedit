@@ -20,15 +20,21 @@
 - Content script popover replaces `window.prompt`.
 - `npm run build:chrome` bundles all three Chrome scripts.
 
+## Phase 3 (done in working tree)
+
+- `opencode run --format json` verified live: output is JSONL with `type:"text"` events carrying `part.text`. `extractOpencodeText` collects text parts; falls back to raw stdout if no JSON events.
+- HTTP path verified live against local 9router (`http://127.0.0.1:20128/v1`, model `hemat`): gateway returned `text/event-stream` chunks even without `stream:true`. `extractHttpText` handles SSE (`data:` lines, ignores `[DONE]`), plain JSON completions, and raw fallback.
+- No `--auto` / auto-approve flag anywhere in the adapter.
+- 12/12 unit tests pass (added SSE, JSON completion, fallback, opencode JSONL tests).
+
 ## Next steps (in order)
 
-1. **Test real AI path**: run `opencode run --format json` once and adjust `parseReply`/JSON extraction if needed.
-2. **E2E local**: map a test project, start dev server, select section, generate diff, approve, confirm file change and backup.
-3. **SSH E2E**: add allowlisted host, test `findCandidateFiles` and `applyDiff` over `scp`.
-4. **Bridge origin check in real VS Code**: origin string for VS Code webviews may include a different scheme/host; verify against actual value, do not loosen blindly.
-5. **Adopt proven features**: DOM→source mapping (`file:line`), element screenshot, Explain read-only mode UI wiring, undo from backup.
-6. **Panel section context**: content script requests currently use `projectId: location.host`; verify registry resolution and optionally let popover select project explicitly.
-7. **Security gate**: review all 20 points before release; verify no secret leaks, origin checks, path guards.
+1. **E2E local**: map a test project, start dev server, select section, generate diff, approve, confirm file change and backup.
+2. **SSH E2E**: add allowlisted host, test `findCandidateFiles` and `applyDiff` over `scp`.
+3. **Bridge origin check in real VS Code**: origin string for VS Code webviews may include a different scheme/host; verify against actual value, do not loosen blindly.
+4. **Adopt proven features**: DOM→source mapping (`file:line`), element screenshot, Explain read-only mode UI wiring, undo from backup.
+5. **Panel section context**: content script requests currently use `projectId: location.host`; verify registry resolution and optionally let popover select project explicitly.
+6. **Security gate**: review all 20 points before release; verify no secret leaks, origin checks, path guards.
 
 ## Open risks
 
