@@ -56,17 +56,75 @@ export async function askAi(
       }),
     });
     if (!res.ok) throw new Error(`AI HTTP ${res.status}`);
-    const body = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    return parseReply(body.choices?.[0]?.message?.content ?? "");
+    const contentType = res.headers.get("content-type") ?? "";
+    const raw = await res.text();
+    return parseReply(extractHttpText(raw, contentType));
   }
   const { stdout } = await run(
     "opencode",
     ["run", "--format", "json", prompt],
     { timeout: 120000, cwd: project.root },
   );
-  return parseReply(stdout);
+  return parseReply(extractOpencodeText(stdout));
+}
+
+// Some gateways reply with SSE chunks even when stream was not requested.
+export function extractHttpText(raw: string, contentType: string): string {
+  if (contentType.includes("text/event-stream") || raw.includes("data: ")) {
+    const parts: string[] = [];
+    for (const line of raw.split("\n")) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith("data:")) continue;
+      const payload = trimmed.slice(5).trim();
+      if (!payload || payload === "[DONE]") continue;
+      try {
+        const chunk = JSON.parse(payload) as {
+          choices?: Array<{
+            delta?: { content?: string };
+            message?: { content?: string };
+          }>;
+        };
+        const choice = chunk.choices?.[0];
+        const piece = choice?.delta?.content ?? choice?.message?.content;
+        if (typeof piece === "string") parts.push(piece);
+      } catch {
+        // ignore malformed chunk
+      }
+    }
+    return parts.join("").trim();
+  }
+  try {
+    const body = JSON.parse(raw) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    return body.choices?.[0]?.message?.content ?? "";
+  } catch {
+    return raw.trim();
+  }
+}
+
+// opencode run --format json emits JSONL events; collect text parts.
+export function extractOpencodeText(stdout: string): string {
+  const parts: string[] = [];
+  let sawEvent = false;
+  for (const raw of stdout.split("\n")) {
+    const line = raw.trim();
+    if (!line.startsWith("{")) continue;
+    try {
+      const ev = JSON.parse(line) as {
+        type?: string;
+        part?: { type?: string; text?: string };
+      };
+      sawEvent = true;
+      if (ev.type === "text" && typeof ev.part?.text === "string") {
+        parts.push(ev.part.text);
+      }
+    } catch {
+      // non-JSON line, ignore
+    }
+  }
+  if (!sawEvent) return stdout;
+  return parts.join("\n").trim();
 }
 
 export function parseReply(text: string): AiResult {

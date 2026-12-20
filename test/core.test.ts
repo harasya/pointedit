@@ -3,7 +3,7 @@ import test from "node:test";
 import { findProject, validateSshHost } from "../src/bridge/projectRegistry";
 import { applyPatchToText, parseUnifiedDiff } from "../src/bridge/patch";
 import { isInsideRoot } from "../src/bridge/writer";
-import { parseReply, buildPrompt } from "../src/bridge/ai";
+import { parseReply, buildPrompt, extractOpencodeText, extractHttpText } from "../src/bridge/ai";
 
 const projects = [
   { id: "local", urlPattern: "localhost:3000", root: "/tmp/proj" },
@@ -69,4 +69,39 @@ test("buildPrompt includes mode and delimiter", () => {
   assert.match(p, /Mode: explain/);
   assert.match(p, /src\/a\.ts/);
   assert.match(p, /Explain only/);
+});
+
+test("extractOpencodeText reads JSONL text parts", () => {
+  const out = [
+    '{"type":"step_start","part":{"type":"step-start"}}',
+    '{"type":"text","part":{"type":"text","text":"```diff\\n--- a/a\\n+++ b/a\\n@@ -1 +1 @@\\n-x\\n+y\\n```"}}',
+    '{"type":"step_finish","part":{"type":"step-finish"}}',
+  ].join("\n");
+  const text = extractOpencodeText(out);
+  assert.equal(parseReply(text).kind, "patch");
+});
+
+test("extractOpencodeText falls back to raw output", () => {
+  assert.equal(extractOpencodeText("plain text"), "plain text");
+});
+
+test("extractHttpText parses JSON completion", () => {
+  const raw = JSON.stringify({ choices: [{ message: { content: "hello" } }] });
+  assert.equal(extractHttpText(raw, "application/json"), "hello");
+});
+
+test("extractHttpText joins SSE chunks and ignores [DONE]", () => {
+  const raw = [
+    'data: {"choices":[{"delta":{"content":"```diff\\n"}}]}',
+    'data: {"choices":[{"delta":{"content":"--- a\\n+++ b\\n"}}]}',
+    "data: [DONE]",
+  ].join("\n");
+  assert.equal(
+    extractHttpText(raw, "text/event-stream"),
+    "```diff\n--- a\n+++ b",
+  );
+});
+
+test("extractHttpText falls back to raw body", () => {
+  assert.equal(extractHttpText("not json", "text/plain"), "not json");
 });
