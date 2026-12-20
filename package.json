@@ -1,0 +1,44 @@
+{
+  "name": "pointedit",
+  "displayName": "Pointedit",
+  "description": "Inspect page sections and let AI edit project source with diff approval.",
+  "version": "0.1.0",
+  "publisher": "harasya",
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./dist/extension.js",
+  "activationEvents": ["onCommand:pointedit.openPanel"],
+  "contributes": {
+    "configuration": {
+      "title": "Pointedit",
+      "properties": {
+        "pointedit.projects": {
+          "type": "array",
+          "default": [],
+          "description": "URL pattern to project mapping: [{id, urlPattern, root, ssh?}]"
+        },
+        "pointedit.sshAllowlist": {
+          "type": "array",
+          "default": [],
+          "description": "SSH hosts allowed for remote project mapping"
+        }
+      }
+    },
+    "commands": [
+      { "command": "pointedit.openPanel", "title": "Pointedit: Open Panel" },
+      { "command": "pointedit.copyToken", "title": "Pointedit: Copy Bridge Token" }
+    ]
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js",
+    "typecheck": "tsc --noEmit",
+    "test": "esbuild test/core.test.ts --bundle --platform=node --format=esm --outfile=dist/core.test.mjs --log-level=error && node --test dist/core.test.mjs"
+  },
+  "dependencies": { "ws": "^8.18.0" },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.90.0",
+    "@types/ws": "^8.5.10",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0"
+  }
+}
