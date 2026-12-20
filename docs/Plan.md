@@ -27,14 +27,21 @@
 - No `--auto` / auto-approve flag anywhere in the adapter.
 - 12/12 unit tests pass (added SSE, JSON completion, fallback, opencode JSONL tests).
 
+## Phase 4 (verified in tests + live scripts)
+
+- `applyDiff` local verified: file rewritten, backup saved (`src__hero.jsx`), mismatch rejected, `../` escape rejected, missing file rejected. Covered by `test/apply.test.ts`.
+- `findCandidateFiles` local verified: finds file by class token, skips tokens shorter than 3 chars. Covered by test.
+- SSH apply verified live against `localhost` (sshd running on this machine) with allowlisted host: candidates found, diff applied via scp, remote file changed, backup saved. Non-allowlisted host rejected (`ssh host not allowed`).
+- Bridge handshake re-verified: valid token + `vscode-webview://` origin → `hello`; bad token → rejected; bad origin → rejected.
+- `npm run test` runs all tests (14 pass).
+
 ## Next steps (in order)
 
-1. **E2E local**: map a test project, start dev server, select section, generate diff, approve, confirm file change and backup.
-2. **SSH E2E**: add allowlisted host, test `findCandidateFiles` and `applyDiff` over `scp`.
-3. **Bridge origin check in real VS Code**: origin string for VS Code webviews may include a different scheme/host; verify against actual value, do not loosen blindly.
-4. **Adopt proven features**: DOM→source mapping (`file:line`), element screenshot, Explain read-only mode UI wiring, undo from backup.
-5. **Panel section context**: content script requests currently use `projectId: location.host`; verify registry resolution and optionally let popover select project explicitly.
-6. **Security gate**: review all 20 points before release; verify no secret leaks, origin checks, path guards.
+1. **Real VS Code E2E**: open extension in VS Code, confirm webview origin header value matches allowlist, panel chat → proposal → Approve writes file.
+2. **Real Chrome E2E**: load unpacked extension, popup save port/token, select section on localhost, popover send, proposal appears.
+3. **Adopt proven features**: DOM→source mapping (`file:line`), element screenshot, Explain read-only mode UI wiring, undo from backup.
+4. **Panel section context**: content script requests currently use `projectId: location.host`; verify registry resolution and optionally let popover select project explicitly.
+5. **Security gate**: review all 20 points before release; verify no secret leaks, origin checks, path guards.
 
 ## Open risks
 
