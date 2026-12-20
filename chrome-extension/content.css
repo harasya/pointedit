@@ -23,3 +23,53 @@
   background: #007acc;
   cursor: pointer;
 }
+.pointedit-popover {
+  position: absolute;
+  z-index: 2147483647;
+  width: 300px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #1e1e1e;
+  color: #fff;
+  font: 12px sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.pointedit-chip {
+  opacity: 0.7;
+  margin-bottom: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pointedit-input {
+  width: 100%;
+  min-height: 60px;
+  box-sizing: border-box;
+  resize: vertical;
+  background: #2d2d2d;
+  color: #fff;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 6px;
+}
+.pointedit-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.pointedit-send,
+.pointedit-close {
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font: 12px sans-serif;
+}
+.pointedit-send {
+  background: #007acc;
+  color: #fff;
+}
+.pointedit-close {
+  background: #444;
+  color: #fff;
+}

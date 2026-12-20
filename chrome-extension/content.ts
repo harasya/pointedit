@@ -11,6 +11,17 @@ const SECTION_SELECTOR = [
 
 let active = false;
 let layer: HTMLDivElement | null = null;
+let popover: HTMLDivElement | null = null;
+
+type Section = {
+  id: string;
+  selector: string;
+  classes: string[];
+  tag: string;
+  text: string;
+  rect: DOMRect;
+  htmlSnippet: string;
+};
 
 function estimateSelector(el: Element): string {
   if (el.id) return `#${el.id}`;
@@ -20,23 +31,15 @@ function estimateSelector(el: Element): string {
   return tag;
 }
 
-function collectSections(): Array<{
-  id: string;
-  selector: string;
-  classes: string[];
-  tag: string;
-  text: string;
-  rect: DOMRect;
-  htmlSnippet: string;
-}> {
+function collectSections(): Section[] {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const els = Array.from(document.querySelectorAll(SECTION_SELECTOR));
   const seen = new Set<Element>();
-  const out = [];
+  const out: Section[] = [];
   let i = 0;
   for (const el of els) {
-    if (seen.has(el) || el === layer) continue;
+    if (seen.has(el) || el === layer || el === popover) continue;
     seen.add(el);
     const r = el.getBoundingClientRect();
     if (r.width < vw * 0.4 || r.height < vh * 0.05) continue;
@@ -58,6 +61,7 @@ function render() {
   if (!active) {
     layer?.remove();
     layer = null;
+    closePopover();
     return;
   }
   if (!layer) {
@@ -84,9 +88,7 @@ function render() {
   }
 }
 
-function openChat(sec: ReturnType<typeof collectSections>[number]) {
-  const prompt = window.prompt(`Instruction for ${sec.selector}`);
-  if (!prompt) return;
+function sendPrompt(sec: Section, prompt: string) {
   chrome.runtime.sendMessage({
     type: "bridge:send",
     payload: {
@@ -103,6 +105,49 @@ function openChat(sec: ReturnType<typeof collectSections>[number]) {
       },
     },
   });
+}
+
+function closePopover() {
+  popover?.remove();
+  popover = null;
+}
+
+function openChat(sec: Section) {
+  closePopover();
+  popover = document.createElement("div");
+  popover.className = "pointedit-popover";
+  popover.style.left = `${Math.max(8, sec.rect.left + 8)}px`;
+  popover.style.top = `${Math.max(8, sec.rect.top + 8)}px`;
+
+  const chip = document.createElement("div");
+  chip.className = "pointedit-chip";
+  chip.textContent = sec.selector;
+
+  const input = document.createElement("textarea");
+  input.className = "pointedit-input";
+  input.placeholder = "Describe the change...";
+
+  const row = document.createElement("div");
+  row.className = "pointedit-row";
+  const send = document.createElement("button");
+  send.className = "pointedit-send";
+  send.textContent = "Send";
+  send.onclick = () => {
+    const prompt = input.value.trim();
+    if (!prompt) return;
+    sendPrompt(sec, prompt);
+    closePopover();
+  };
+  const close = document.createElement("button");
+  close.className = "pointedit-close";
+  close.textContent = "x";
+  close.onclick = closePopover;
+  row.append(send, close);
+
+  popover.append(chip, input, row);
+  popover.addEventListener("click", (e) => e.stopPropagation());
+  document.documentElement.appendChild(popover);
+  input.focus();
 }
 
 chrome.runtime.onMessage.addListener((msg) => {

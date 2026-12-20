@@ -12,17 +12,23 @@
 - Chrome MV3 skeleton: manifest, content script heuristic sections + badges, background WS, CSS.
 - 7 unit tests passing: registry, SSH allowlist, diff parse/apply, traversal, AI reply, prompt build.
 
+## Phase 2 (done in working tree)
+
+- Panel webview now has project selector, mode selector (edit/explain), prompt textarea, Send button (Ctrl/Cmd+Enter), status line, Approve/Reject buttons.
+- Bridge WebSocket handshake verified by script: valid token + `vscode-webview://` origin gets `hello`, wrong token rejected, bad origin rejected.
+- Chrome extension has popup (`popup.html`/`popup.ts`) to store `pointeditPort` + `pointeditToken`, reconnects on change and on `bridge:reconnect`.
+- Content script popover replaces `window.prompt`.
+- `npm run build:chrome` bundles all three Chrome scripts.
+
 ## Next steps (in order)
 
-1. **Wire panel input + section payload**: panel currently has no textarea or section selection; add minimal chat input and show proposal diff + Approve/Reject.
-2. **Bridge handshake in webview**: port/token injected via HTML works, but origin check in `host.ts` rejects `vscode-webview://` only in specific format; verify in real VS Code.
-3. **Chrome config flow**: popup or options page to store `pointeditPort`/`pointeditToken`; currently `chrome.storage` read but nothing writes it.
-4. **Test real AI path**: run `opencode run --format json` once and adjust `parseReply`/JSON extraction if needed.
-5. **E2E local**: map a test project, start dev server, select section, generate diff, approve, confirm file change and backup.
-6. **SSH E2E**: add allowlisted host, test `findCandidateFiles` and `applyDiff` over `scp`.
-7. **Adopt proven features**: DOM→source mapping (`file:line`), element screenshot, Explain read-only mode in UI, undo from backup.
-8. **UX**: replace `window.prompt` in content script with in-page chat popover; show all section chips.
-9. **Security gate**: review all 20 points before release; verify no secret leaks, origin checks, path guards.
+1. **Test real AI path**: run `opencode run --format json` once and adjust `parseReply`/JSON extraction if needed.
+2. **E2E local**: map a test project, start dev server, select section, generate diff, approve, confirm file change and backup.
+3. **SSH E2E**: add allowlisted host, test `findCandidateFiles` and `applyDiff` over `scp`.
+4. **Bridge origin check in real VS Code**: origin string for VS Code webviews may include a different scheme/host; verify against actual value, do not loosen blindly.
+5. **Adopt proven features**: DOM→source mapping (`file:line`), element screenshot, Explain read-only mode UI wiring, undo from backup.
+6. **Panel section context**: content script requests currently use `projectId: location.host`; verify registry resolution and optionally let popover select project explicitly.
+7. **Security gate**: review all 20 points before release; verify no secret leaks, origin checks, path guards.
 
 ## Open risks
 

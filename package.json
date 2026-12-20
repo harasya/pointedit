@@ -4,9 +4,13 @@
   "description": "Inspect page sections and let AI edit project source with diff approval.",
   "version": "0.1.0",
   "publisher": "harasya",
-  "engines": { "vscode": "^1.90.0" },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
   "main": "./dist/extension.js",
-  "activationEvents": ["onCommand:pointedit.openPanel"],
+  "activationEvents": [
+    "onCommand:pointedit.openPanel"
+  ],
   "contributes": {
     "configuration": {
       "title": "Pointedit",
@@ -24,16 +28,25 @@
       }
     },
     "commands": [
-      { "command": "pointedit.openPanel", "title": "Pointedit: Open Panel" },
-      { "command": "pointedit.copyToken", "title": "Pointedit: Copy Bridge Token" }
+      {
+        "command": "pointedit.openPanel",
+        "title": "Pointedit: Open Panel"
+      },
+      {
+        "command": "pointedit.copyToken",
+        "title": "Pointedit: Copy Bridge Token"
+      }
     ]
   },
   "scripts": {
     "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js",
     "typecheck": "tsc --noEmit",
-    "test": "esbuild test/core.test.ts --bundle --platform=node --format=esm --outfile=dist/core.test.mjs --log-level=error && node --test dist/core.test.mjs"
+    "test": "esbuild test/core.test.ts --bundle --platform=node --format=esm --outfile=dist/core.test.mjs --log-level=error && node --test dist/core.test.mjs",
+    "build:chrome": "esbuild chrome-extension/background.ts chrome-extension/content.ts chrome-extension/popup.ts --bundle --format=iife --outdir=chrome-extension --log-level=error"
   },
-  "dependencies": { "ws": "^8.18.0" },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/vscode": "^1.90.0",

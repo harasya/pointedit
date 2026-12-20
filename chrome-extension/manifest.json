@@ -3,16 +3,34 @@
   "name": "Pointedit Inspector",
   "version": "0.1.0",
   "description": "Select page sections on localhost and send them to the Pointedit bridge.",
-  "permissions": ["storage", "activeTab"],
-  "host_permissions": ["http://localhost/*", "http://127.0.0.1/*"],
-  "background": { "service_worker": "background.js" },
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
-      "matches": ["http://localhost/*", "http://127.0.0.1/*"],
-      "js": ["content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_idle"
     }
   ],
-  "action": { "default_title": "Pointedit" }
+  "action": {
+    "default_title": "Pointedit",
+    "default_popup": "popup.html"
+  }
 }

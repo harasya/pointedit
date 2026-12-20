@@ -16,7 +16,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
   context.subscriptions.push(
     vscode.commands.registerCommand("pointedit.openPanel", () =>
-      createPanel(context, bridge),
+      createPanel(context, bridge, projects),
     ),
     vscode.commands.registerCommand("pointedit.copyToken", async () => {
       await vscode.env.clipboard.writeText(bridge.token);

@@ -13,6 +13,7 @@
   ].join(",");
   var active = false;
   var layer = null;
+  var popover = null;
   function estimateSelector(el) {
     if (el.id) return `#${el.id}`;
     const cls = Array.from(el.classList).filter(Boolean).slice(0, 2);
@@ -28,7 +29,7 @@
     const out = [];
     let i = 0;
     for (const el of els) {
-      if (seen.has(el) || el === layer) continue;
+      if (seen.has(el) || el === layer || el === popover) continue;
       seen.add(el);
       const r = el.getBoundingClientRect();
       if (r.width < vw * 0.4 || r.height < vh * 0.05) continue;
@@ -49,6 +50,7 @@
     if (!active) {
       layer?.remove();
       layer = null;
+      closePopover();
       return;
     }
     if (!layer) {
@@ -73,9 +75,7 @@
       layer.appendChild(box);
     }
   }
-  function openChat(sec) {
-    const prompt = window.prompt(`Instruction for ${sec.selector}`);
-    if (!prompt) return;
+  function sendPrompt(sec, prompt) {
     chrome.runtime.sendMessage({
       type: "bridge:send",
       payload: {
@@ -92,6 +92,43 @@
         }
       }
     });
+  }
+  function closePopover() {
+    popover?.remove();
+    popover = null;
+  }
+  function openChat(sec) {
+    closePopover();
+    popover = document.createElement("div");
+    popover.className = "pointedit-popover";
+    popover.style.left = `${Math.max(8, sec.rect.left + 8)}px`;
+    popover.style.top = `${Math.max(8, sec.rect.top + 8)}px`;
+    const chip = document.createElement("div");
+    chip.className = "pointedit-chip";
+    chip.textContent = sec.selector;
+    const input = document.createElement("textarea");
+    input.className = "pointedit-input";
+    input.placeholder = "Describe the change...";
+    const row = document.createElement("div");
+    row.className = "pointedit-row";
+    const send = document.createElement("button");
+    send.className = "pointedit-send";
+    send.textContent = "Send";
+    send.onclick = () => {
+      const prompt = input.value.trim();
+      if (!prompt) return;
+      sendPrompt(sec, prompt);
+      closePopover();
+    };
+    const close = document.createElement("button");
+    close.className = "pointedit-close";
+    close.textContent = "x";
+    close.onclick = closePopover;
+    row.append(send, close);
+    popover.append(chip, input, row);
+    popover.addEventListener("click", (e) => e.stopPropagation());
+    document.documentElement.appendChild(popover);
+    input.focus();
   }
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg?.type === "toggle") {
