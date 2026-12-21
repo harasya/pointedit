@@ -1,0 +1,14 @@
+.vscode/**
+.playwright-mcp/**
+.pnpm-store/**
+node_modules/**
+src/**
+test/**
+docs/**
+scripts/**
+pnpm-lock.yaml
+pnpm-workspace.yaml
+tsconfig.json
+**/*.test.*
+**/*.map
+.gitignore
