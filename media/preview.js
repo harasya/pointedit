@@ -2,8 +2,6 @@ window.PreviewUI = (() => {
   const stage = document.getElementById("preview-wrap");
   const stageEl = document.getElementById("preview-stage");
   const emptyEl = document.getElementById("preview-empty");
-  const outlineWrap = document.getElementById("outline-wrap");
-  const outlineEl = document.getElementById("outline");
   const TONES = ["purple", "blue", "green", "amber"];
 
   let preview = null;
@@ -152,30 +150,6 @@ window.PreviewUI = (() => {
     renderPopover();
   }
 
-  function renderOutline() {
-    if (!outlineWrap || !outlineEl) return;
-    outlineEl.replaceChildren();
-    outlineWrap.hidden = sections.length === 0;
-    for (const sec of sections) {
-      const item = document.createElement("button");
-      item.type = "button";
-      item.className = "outline-item";
-      if (selected?.id === sec.id) item.classList.add("active");
-      const name = document.createElement("span");
-      name.className = "outline-name";
-      name.textContent = sec.selector;
-      const hint = document.createElement("span");
-      hint.className = "outline-text";
-      hint.textContent = sec.text.slice(0, 40);
-      item.append(name, hint);
-      item.onclick = () => {
-        popoverOpen = true;
-        onSelect(sec);
-      };
-      outlineEl.append(item);
-    }
-  }
-
   if (stageEl) {
     const setClickCursor = (active) => {
       stageEl.dataset.clickable = active ? "true" : "false";
@@ -220,7 +194,6 @@ window.PreviewUI = (() => {
       onPick = pickHandler || (() => {});
       onClick = clickHandler || (() => {});
       renderStage();
-      renderOutline();
     },
     openPopover() {
       if (!selected) return;
@@ -240,18 +213,15 @@ window.PreviewUI = (() => {
       selected = null;
       popoverOpen = false;
       renderStage();
-      renderOutline();
     },
     setSections(list) {
       sections = list ?? [];
       renderStage();
-      renderOutline();
     },
     setSelected(sec) {
       selected = sec ?? null;
       if (!selected) popoverOpen = false;
       renderStage();
-      renderOutline();
     },
   };
 })();

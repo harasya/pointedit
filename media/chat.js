@@ -11,12 +11,9 @@ const emptyEl = document.getElementById("empty");
 const resultEl = document.getElementById("result");
 const clearSecEl = document.getElementById("clear-section");
 const composerSelEl = document.getElementById("composer-selector");
-const outlineWrap = document.getElementById("outline-wrap");
-const outlineEl = document.getElementById("outline");
 const logoUrl = root?.dataset.logo || "";
 
 const state = {
-  sections: [],
   section: null,
   lastProjectId: "",
   currentUrl: "",
@@ -87,28 +84,6 @@ function setSection(section) {
     composerSelEl.title = sec ? sec.selector : "";
   }
   if (clearSecEl) clearSecEl.hidden = !sec;
-  renderOutline();
-}
-
-function renderOutline() {
-  if (!outlineWrap || !outlineEl) return;
-  outlineEl.replaceChildren();
-  outlineWrap.hidden = state.sections.length === 0;
-  for (const sec of state.sections) {
-    const item = document.createElement("button");
-    item.type = "button";
-    item.className = "outline-item";
-    if (state.section?.id === sec.id) item.classList.add("active");
-    const name = document.createElement("span");
-    name.className = "outline-name";
-    name.textContent = sec.selector;
-    const hint = document.createElement("span");
-    hint.className = "outline-text";
-    hint.textContent = sec.text.slice(0, 40);
-    item.append(name, hint);
-    item.onclick = () => setSection(sec);
-    outlineEl.append(item);
-  }
 }
 
 function parseDiffMeta(diffText) {
@@ -353,13 +328,7 @@ window.addEventListener("message", (event) => {
   if (msg?.type === "preview:update") {
     state.currentUrl = msg.url || state.currentUrl;
     if (msg.projectId) projectEl.value = msg.projectId;
-    state.sections = msg.sections ?? [];
     setSection(null);
-    renderOutline();
-  }
-  if (msg?.type === "sections:update") {
-    state.sections = msg.sections ?? [];
-    renderOutline();
   }
   if (msg?.type === "section:selected") setSection(msg.section);
   if (msg?.type === "chat:prompt") {
@@ -418,5 +387,4 @@ if (promptEl) {
 }
 
 renderProjects();
-renderOutline();
 renderResult();

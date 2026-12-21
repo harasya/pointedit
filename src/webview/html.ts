@@ -45,9 +45,6 @@ const CHAT_HEADER = `<header class="chat-header">
 </header>`;
 
 const CHAT_BODY = `<p id="empty" class="notice">No projects configured. Set pointedit.projects or open a workspace folder.</p>
-<section id="outline-wrap" class="outline-wrap" hidden>
-  <div id="outline" class="outline"></div>
-</section>
 <section id="result" class="thread"></section>
 <footer class="chat-footer">
   <div class="composer">
@@ -193,7 +190,7 @@ export function renderPanelHtml(opts: PanelHtmlOptions): string {
       <span id="bridge-pill" class="pill" data-state="${bridgeState}" title="Bridge port ${opts.port}"><span class="dot"></span>${bridgeText}</span>
       <span id="chromium-pill" class="pill" data-state="${chromiumState}"><span class="dot"></span>${chromiumText}</span>
       <span id="chrome-pill" class="pill" data-state="${opts.chromeConnected ? "ok" : "idle"}"><span class="dot"></span>${chromeText}</span>
-      <span id="status" class="status" role="status">ready</span>
+      <span id="status" class="status" role="status"></span>
       <div class="topbar-actions">
         <button id="topbar-refresh" type="button" class="ghost-btn" title="Refresh preview">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.7"/><path d="M13.5 2.5v2.8h-2.8"/></svg>
