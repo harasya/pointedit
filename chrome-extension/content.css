@@ -10,6 +10,14 @@
   box-sizing: border-box;
   pointer-events: none;
 }
+.pointedit-hover {
+  position: fixed;
+  z-index: 2147483647;
+  border: 2px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.12);
+  box-sizing: border-box;
+  pointer-events: none;
+}
 .pointedit-badge {
   position: absolute;
   top: 4px;

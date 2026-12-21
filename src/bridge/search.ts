@@ -5,6 +5,8 @@ import { validateSshHost } from "./projectRegistry";
 
 const run = promisify(execFile);
 const MAX_CANDIDATES = 20;
+const IGNORED_DIRS = ["node_modules", ".git", "dist", "build"];
+const IGNORED_FILES = /(^|\/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock)$/;
 
 export async function findCandidateFiles(
   project: ProjectConfig,
@@ -16,6 +18,7 @@ export async function findCandidateFiles(
   const args: string[] = [];
   for (const term of terms) args.push("-e", escapeRegex(term));
   args.push("--files-with-matches", "--max-count", "1");
+  for (const dir of IGNORED_DIRS) args.push("--glob", `!${dir}/**`);
   try {
     if (project.ssh) {
       if (!validateSshHost(project.ssh.host, sshAllowlist)) return [];
@@ -45,8 +48,9 @@ function parseLines(stdout: string, strip: number): string[] {
   return stdout
     .split("\n")
     .filter(Boolean)
-    .slice(0, MAX_CANDIDATES)
-    .map((line) => line.slice(strip));
+    .map((line) => line.slice(strip))
+    .filter((file) => !IGNORED_FILES.test(file))
+    .slice(0, MAX_CANDIDATES);
 }
 
 function escapeRegex(s: string): string {

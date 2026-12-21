@@ -19,9 +19,18 @@ export function findProject(
 function matches(pattern: string, u: URL): boolean {
   if (pattern === u.host || pattern === u.origin) return true;
   if (pattern.startsWith("http://") || pattern.startsWith("https://")) {
-    return u.href.startsWith(pattern);
+    let base: URL;
+    try {
+      base = new URL(pattern);
+    } catch {
+      return false;
+    }
+    if (base.origin !== u.origin) return false;
+    const prefix = base.pathname.replace(/\/$/, "");
+    return prefix === "" || u.pathname === prefix ||
+      u.pathname.startsWith(`${prefix}/`);
   }
-  return u.hostname === pattern || u.host.startsWith(pattern);
+  return u.hostname === pattern;
 }
 
 export function findProjectById(
@@ -29,6 +38,13 @@ export function findProjectById(
   id: string,
 ): ProjectConfig | null {
   return configs.find((c) => c.id === id) ?? null;
+}
+
+export function resolveProject(
+  configs: ProjectConfig[],
+  idOrUrl: string,
+): ProjectConfig | null {
+  return findProjectById(configs, idOrUrl) ?? findProject(configs, idOrUrl);
 }
 
 export function validateSshHost(host: string, allowlist: string[]): boolean {

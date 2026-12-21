@@ -2,16 +2,37 @@
   "name": "pointedit",
   "displayName": "Pointedit",
   "description": "Inspect page sections and let AI edit project source with diff approval.",
-  "version": "0.1.0",
+  "version": "0.2.12",
   "publisher": "harasya",
+  "icon": "media/icon.png",
   "engines": {
     "vscode": "^1.90.0"
   },
   "main": "./dist/extension.js",
   "activationEvents": [
+    "onView:pointedit.view",
     "onCommand:pointedit.openPanel"
   ],
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "pointedit-container",
+          "title": "Pointedit",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "pointedit-container": [
+        {
+          "type": "webview",
+          "id": "pointedit.view",
+          "name": "Pointedit",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
     "configuration": {
       "title": "Pointedit",
       "properties": {
@@ -24,6 +45,48 @@
           "type": "array",
           "default": [],
           "description": "SSH hosts allowed for remote project mapping"
+        },
+        "pointedit.aiBaseUrl": {
+          "type": "string",
+          "default": "",
+          "description": "OpenAI-compatible base URL for the AI adapter (env OPENAI_BASE_URL if empty)."
+        },
+        "pointedit.aiModel": {
+          "type": "string",
+          "default": "",
+          "description": "Model name for the AI adapter (env POINTEDIT_MODEL if empty)."
+        },
+        "pointedit.aiBackend": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "http",
+            "opencode",
+            "antigravity",
+            "codex",
+            "custom"
+          ],
+          "default": "auto",
+          "description": "AI backend: auto picks http when an API key exists, else opencode. antigravity runs the agy CLI."
+        },
+        "pointedit.aiCommand": {
+          "type": "string",
+          "default": "",
+          "description": "Command for the custom AI backend (run with sh -c in project root, prompt on stdin)."
+        },
+        "pointedit.previewWidth": {
+          "type": "number",
+          "default": 1440,
+          "minimum": 320,
+          "maximum": 4000,
+          "description": "Desktop preview viewport width in CSS pixels (use your browser window width for accurate breakpoints)."
+        },
+        "pointedit.previewHeight": {
+          "type": "number",
+          "default": 900,
+          "minimum": 320,
+          "maximum": 4000,
+          "description": "Desktop preview viewport height in CSS pixels."
         }
       }
     },
@@ -31,17 +94,13 @@
       {
         "command": "pointedit.openPanel",
         "title": "Pointedit: Open Panel"
-      },
-      {
-        "command": "pointedit.copyToken",
-        "title": "Pointedit: Copy Bridge Token"
       }
     ]
   },
   "scripts": {
     "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js",
     "typecheck": "tsc --noEmit",
-    "test": "esbuild test/*.test.ts --bundle --platform=node --format=esm --outdir=dist --out-extension:.js=.mjs --log-level=error && node --test dist/*.test.mjs",
+    "test": "esbuild test/*.test.ts --bundle --platform=node --format=esm --external:ws --outdir=dist --out-extension:.js=.mjs --log-level=error && node --test dist/*.test.mjs",
     "build:chrome": "esbuild chrome-extension/background.ts chrome-extension/content.ts chrome-extension/popup.ts --bundle --format=iife --outdir=chrome-extension --log-level=error"
   },
   "dependencies": {

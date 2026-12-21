@@ -3,7 +3,15 @@ import test from "node:test";
 import { findProject, validateSshHost } from "../src/bridge/projectRegistry";
 import { applyPatchToText, parseUnifiedDiff } from "../src/bridge/patch";
 import { isInsideRoot } from "../src/bridge/writer";
-import { parseReply, buildPrompt, extractOpencodeText, extractHttpText } from "../src/bridge/ai";
+import { parseClientMessage } from "../src/bridge/protocol";
+import {
+  parseReply,
+  buildPrompt,
+  extractOpencodeText,
+  extractHttpText,
+  extractAgyText,
+  resolveBackend,
+} from "../src/bridge/ai";
 
 const projects = [
   { id: "local", urlPattern: "localhost:3000", root: "/tmp/proj" },
@@ -41,7 +49,19 @@ test("applyPatchToText applies hunk and rejects mismatch", () => {
   const parsed = parseUnifiedDiff(diff);
   assert.ok(parsed);
   assert.equal(applyPatchToText("one\ntwo\nthree", parsed[0].hunks), "one\nTWO\nthree");
+  assert.equal(applyPatchToText("a\nb\none\ntwo\nthree", parsed[0].hunks), "a\nb\none\nTWO\nthree");
+  assert.equal(applyPatchToText("x\none\ntwo\nthree\none\ntwo\nthree", parsed[0].hunks), null);
   assert.equal(applyPatchToText("one\nnope\nthree", parsed[0].hunks), null);
+});
+
+test("parseUnifiedDiff ignores trailing newline from diff fence", () => {
+  const diff =
+    ["--- a/a", "+++ b/a", "@@ -1,2 +1,2 @@", " one", "-two", "+TWO"].join("\n") +
+    "\n";
+  const parsed = parseUnifiedDiff(diff);
+  assert.ok(parsed);
+  assert.equal(parsed[0].hunks[0].lines.length, 3);
+  assert.equal(applyPatchToText("one\ntwo\n", parsed[0].hunks), "one\nTWO\n");
 });
 
 test("isInsideRoot blocks traversal", () => {
@@ -104,4 +124,44 @@ test("extractHttpText joins SSE chunks and ignores [DONE]", () => {
 
 test("extractHttpText falls back to raw body", () => {
   assert.equal(extractHttpText("not json", "text/plain"), "not json");
+});
+
+test("parseClientMessage accepts sections:list and rejects bad entries", () => {
+  const section = {
+    id: "1",
+    selector: "section.hero",
+    classes: ["hero"],
+    tag: "section",
+    text: "Hi",
+    rect: { x: 0, y: 0, width: 10, height: 10 },
+    htmlSnippet: "<section/>",
+  };
+  const ok = parseClientMessage(
+    JSON.stringify({ type: "sections:list", url: "http://x/", sections: [section] }),
+  );
+  assert.equal(ok?.type, "sections:list");
+  assert.equal(
+    parseClientMessage(
+      JSON.stringify({ type: "sections:list", url: "http://x/", sections: [{}] }),
+    ),
+    null,
+  );
+});
+
+test("resolveBackend respects explicit backend and auto fallback", () => {
+  assert.equal(resolveBackend({ backend: "antigravity" }), "antigravity");
+  assert.equal(resolveBackend({ backend: "custom" }), "custom");
+  assert.equal(resolveBackend({ apiKey: "sk-test" }), "http");
+  const saved = process.env.OPENAI_API_KEY;
+  delete process.env.OPENAI_API_KEY;
+  try {
+    assert.equal(resolveBackend({}), "opencode");
+  } finally {
+    if (saved !== undefined) process.env.OPENAI_API_KEY = saved;
+  }
+});
+
+test("extractAgyText reads json response and falls back to raw", () => {
+  assert.equal(extractAgyText('{"response":"hi"}'), "hi");
+  assert.equal(extractAgyText("plain"), "plain");
 });
