@@ -206,12 +206,6 @@ export function renderPanelHtml(opts: PanelHtmlOptions): string {
   </header>
   <div id="workspace" class="workspace panel-only">
     <section class="preview-pane">
-      <div class="browser-tabs">
-        <div class="browser-tab active">
-          <span id="tab-title" class="tab-title">http://localhost:3000</span>
-        </div>
-        <span class="tab-spacer"></span>
-      </div>
       <div class="browser-bar">
         <div class="nav-btns">
           <button id="nav-back" type="button" class="ghost-btn" title="Back" disabled>

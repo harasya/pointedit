@@ -9,7 +9,6 @@ const urlBoxEl = document.querySelector(".url-box");
 const openEl = document.getElementById("open");
 const reloadEl = document.getElementById("reload");
 const topbarRefreshEl = document.getElementById("topbar-refresh");
-const tabTitleEl = document.getElementById("tab-title");
 const vpDesktopEl = document.getElementById("vp-desktop");
 const vpTabletEl = document.getElementById("vp-tablet");
 const vpMobileEl = document.getElementById("vp-mobile");
@@ -210,7 +209,6 @@ function openPreview(targetUrl) {
   setUrlLoading(true);
   state.currentUrl = url;
   if (urlEl && urlEl.value !== url) urlEl.value = url;
-  if (tabTitleEl) tabTitleEl.textContent = url;
   if (openEl) openEl.disabled = true;
   if (reloadEl) reloadEl.disabled = true;
   post("preview:open", { url, viewport: state.viewport });
@@ -231,7 +229,6 @@ window.addEventListener("message", (event) => {
     if (msg.url) {
       state.currentUrl = msg.url;
       if (urlEl && urlEl.value !== msg.url) urlEl.value = msg.url;
-      if (tabTitleEl) tabTitleEl.textContent = msg.url;
     }
     setStatus("");
   }
@@ -239,7 +236,6 @@ window.addEventListener("message", (event) => {
     setUrlLoading(false);
     state.currentUrl = "";
     if (urlEl) urlEl.value = msg.url;
-    if (tabTitleEl) tabTitleEl.textContent = msg.url;
     if (reloadEl) reloadEl.disabled = true;
   }
   if (msg?.type === "sections:update") previewUI?.setSections(msg.sections ?? []);

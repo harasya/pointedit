@@ -189,40 +189,6 @@ body {
   background: var(--vscode-editor-background);
 }
 
-/* Browser Tabs & Toolbar */
-.browser-tabs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 10px 0;
-  border-bottom: 1px solid var(--vscode-panel-border);
-  background: var(--vscode-editorGroupHeader-tabsBackground, var(--vscode-sideBar-background));
-}
-
-.browser-tab {
-  display: inline-flex;
-  align-items: center;
-  max-width: 240px;
-  padding: 6px 12px;
-  border-top: 2px solid #3b82f6;
-  border-left: 1px solid var(--vscode-panel-border);
-  border-right: 1px solid var(--vscode-panel-border);
-  border-radius: 4px 4px 0 0;
-  background: var(--vscode-editor-background);
-  color: var(--vscode-foreground);
-  font-size: 12px;
-}
-
-.tab-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tab-spacer {
-  flex: 1;
-}
-
 .browser-bar {
   display: flex;
   align-items: center;
