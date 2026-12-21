@@ -2,7 +2,7 @@
   "name": "pointedit",
   "displayName": "Pointedit",
   "description": "Inspect page sections and let AI edit project source with diff approval.",
-  "version": "0.2.12",
+  "version": "0.2.13",
   "publisher": "harasya",
   "icon": "media/icon.png",
   "engines": {
