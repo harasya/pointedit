@@ -1,15 +1,21 @@
 {
   "manifest_version": 3,
   "name": "Pointedit Inspector",
-  "version": "0.1.0",
-  "description": "Select page sections on localhost and send them to the Pointedit bridge.",
+  "version": "0.2.13",
+  "description": "Select page sections and let AI edit source with diff approval.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "permissions": [
     "storage",
     "activeTab"
   ],
   "host_permissions": [
-    "http://localhost/*",
-    "http://127.0.0.1/*"
+    "http://*/*",
+    "https://*/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -18,7 +24,8 @@
     {
       "matches": [
         "http://localhost/*",
-        "http://127.0.0.1/*"
+        "http://127.0.0.1/*",
+        "http://192.168.10.102/*"
       ],
       "js": [
         "content.js"
@@ -30,7 +37,12 @@
     }
   ],
   "action": {
-    "default_title": "Pointedit",
-    "default_popup": "popup.html"
+    "default_title": "Pointedit: toggle inspector",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   }
 }

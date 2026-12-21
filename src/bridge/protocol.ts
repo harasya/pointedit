@@ -68,19 +68,94 @@ export function parseProjectConfigs(raw: unknown): ProjectConfig[] | null {
   return out;
 }
 
+export interface ConfigAi {
+  backend: string;
+  baseUrl: string;
+  model: string;
+  command: string;
+  hasApiKey: boolean;
+}
+
+export interface ConfigSnapshot {
+  projects: ProjectConfig[];
+  sshAllowlist: string[];
+  ai: ConfigAi;
+}
+
+export interface ConfigSaveRequest {
+  projects: ProjectConfig[];
+  sshAllowlist: string[];
+  ai: {
+    backend: string;
+    baseUrl: string;
+    model: string;
+    command: string;
+    apiKey?: string;
+  };
+}
+
 export type ClientMessage =
   | { type: "section:select"; url: string; section: SectionInfo }
   | { type: "sections:list"; url: string; sections: SectionInfo[] }
   | { type: "chat:send"; request: ChatRequest }
   | { type: "patch:apply"; request: ApplyRequest }
+  | { type: "config:get" }
+  | { type: "config:save"; config: ConfigSaveRequest }
   | { type: "ping" };
 
 export type ServerMessage =
   | { type: "hello"; ok: true }
   | { type: "error"; message: string }
+  | { type: "chat:reply"; text: string }
   | { type: "patch:propose"; proposal: PatchProposal }
   | { type: "patch:applied"; files: string[] }
+  | { type: "config:data"; config: ConfigSnapshot }
   | { type: "pong" };
+
+const AI_BACKENDS = new Set([
+  "auto",
+  "http",
+  "opencode",
+  "antigravity",
+  "codex",
+  "custom",
+]);
+
+export function parseConfigSave(value: unknown): ConfigSaveRequest | null {
+  const m = obj(value);
+  if (!m) return null;
+  const projects = parseProjectConfigs(m.projects);
+  const sshAllowlist = strList(m.sshAllowlist);
+  const ai = obj(m.ai);
+  if (!projects || !sshAllowlist || !ai) return null;
+  const backend = str(ai.backend, 100);
+  const baseUrl = str(ai.baseUrl, 2000);
+  const model = str(ai.model, 200);
+  const command = str(ai.command, 2000);
+  if (
+    backend === null || !AI_BACKENDS.has(backend) || baseUrl === null ||
+    model === null || command === null
+  ) {
+    return null;
+  }
+  let apiKey: string | undefined;
+  if (ai.apiKey !== undefined) {
+    const key = str(ai.apiKey, 500);
+    if (key === null) return null;
+    apiKey = key;
+  }
+  return {
+    projects,
+    sshAllowlist,
+    ai: {
+      backend,
+      baseUrl,
+      model,
+      command,
+      ...(apiKey !== undefined ? { apiKey } : {}),
+    },
+  };
+}
 
 const MAX_STRING = 20000;
 const MAX_LIST = 100;
@@ -219,6 +294,12 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     case "patch:apply": {
       const request = parseApplyRequest(msg.request);
       return request ? { type: "patch:apply", request } : null;
+    }
+    case "config:get":
+      return { type: "config:get" };
+    case "config:save": {
+      const config = parseConfigSave(msg.config);
+      return config ? { type: "config:save", config } : null;
     }
     default:
       return null;

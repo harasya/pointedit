@@ -85,6 +85,82 @@ test("bridge rejects unknown proposal ids over websocket", async () => {
 });
 
 
+test("bridge config get/save roundtrip updates projects", async () => {
+  const projects = [{ id: "p", urlPattern: "localhost", root: "/tmp/p" }];
+  let saved: unknown = null;
+  const bridge = await startBridge({
+    projects,
+    sshAllowlist: [],
+    backupDir: "/tmp/pe-none",
+    getConfig: () => ({
+      projects,
+      sshAllowlist: [],
+      ai: {
+        backend: "auto", baseUrl: "", model: "", command: "",
+        hasApiKey: false,
+      },
+    }),
+    saveConfig: (next) => {
+      saved = next;
+      return {
+        projects: next.projects,
+        sshAllowlist: next.sshAllowlist,
+        ai: {
+          backend: next.ai.backend,
+          baseUrl: next.ai.baseUrl,
+          model: next.ai.model,
+          command: next.ai.command,
+          hasApiKey: Boolean(next.ai.apiKey),
+        },
+      };
+    },
+  });
+  try {
+    const ws = new WebSocket(
+      `ws://127.0.0.1:${bridge.port}/?token=${bridge.token}`,
+    );
+    const frames: Array<Record<string, unknown>> = [];
+    ws.onmessage = (ev) => frames.push(JSON.parse(String(ev.data)));
+    await new Promise<void>((res) => { ws.onopen = () => res(); });
+    const waitFrame = async (type: string) => {
+      for (let i = 0; i < 100; i++) {
+        const found = frames.find((f) => f.type === type);
+        if (found) return found;
+        await new Promise((res) => setTimeout(res, 10));
+      }
+      throw new Error(`no ${type} frame`);
+    };
+    ws.send(JSON.stringify({ type: "config:get" }));
+    const got = await waitFrame("config:data");
+    assert.equal(
+      (got.config as { projects: Array<{ id: string }> }).projects[0].id,
+      "p",
+    );
+    frames.length = 0;
+    ws.send(JSON.stringify({
+      type: "config:save",
+      config: {
+        projects: [{ id: "n", urlPattern: "localhost:3000", root: "/tmp/n" }],
+        sshAllowlist: [],
+        ai: { backend: "http", baseUrl: "", model: "", command: "", apiKey: "k" },
+      },
+    }));
+    const data = await waitFrame("config:data");
+    assert.equal(
+      (data.config as { ai: { hasApiKey: boolean } }).ai.hasApiKey,
+      true,
+    );
+    assert.equal(projects[0].id, "n");
+    assert.equal(
+      (saved as { ai: { apiKey: string } }).ai.apiKey,
+      "k",
+    );
+    ws.close();
+  } finally {
+    await bridge.close();
+  }
+});
+
 test("bridge handshake exposes token only to chrome-extension origin", async () => {
   const bridge = await startBridge({
     projects: [], sshAllowlist: [], backupDir: "/tmp/pe-none",
@@ -93,8 +169,10 @@ test("bridge handshake exposes token only to chrome-extension origin", async () 
     const url = `http://127.0.0.1:${bridge.port}/handshake`;
     const denied = await fetch(url, { headers: { Origin: "http://evil.test" } });
     assert.equal(denied.status, 403);
+    // MV3 service workers send no Origin; allowed but not CORS-readable.
     const noOrigin = await fetch(url);
-    assert.equal(noOrigin.status, 403);
+    assert.equal(noOrigin.status, 200);
+    assert.equal(noOrigin.headers.get("access-control-allow-origin"), null);
     const ok = await fetch(url, {
       headers: { Origin: "chrome-extension://abcdefghijklmnopabcdefghijklmnop" },
     });

@@ -1,3 +1,7 @@
+import { createChatroom, isChatElement } from "./chatroom";
+
+const chatroom = createChatroom((payload) => sendToTab(payload));
+
 const SECTION_SELECTOR = [
   "header",
   "footer",
@@ -11,7 +15,6 @@ const SECTION_SELECTOR = [
 
 let active = false;
 let layer: HTMLDivElement | null = null;
-let popover: HTMLDivElement | null = null;
 let pickBox: HTMLDivElement | null = null;
 let pickEl: Element | null = null;
 let pickSeq = 0;
@@ -67,7 +70,7 @@ function collectSections(): Section[] {
   const out: Section[] = [];
   let i = 0;
   for (const el of els) {
-    if (seen.has(el) || el === layer || el === popover) continue;
+    if (seen.has(el) || el === layer || isChatElement(el)) continue;
     seen.add(el);
     const r = el.getBoundingClientRect();
     if (r.width < vw * 0.4 || r.height < vh * 0.05) continue;
@@ -147,7 +150,7 @@ function showPick(el: Element) {
     badge.textContent = "Chat";
     badge.onclick = (event) => {
       event.stopPropagation();
-      if (pickEl) openChat(sectionFromElement(pickEl));
+      if (pickEl) chatroom.openChat(sectionFromElement(pickEl));
     };
     pickBox.appendChild(badge);
     document.documentElement.appendChild(pickBox);
@@ -164,7 +167,6 @@ function render() {
   if (!active) {
     layer?.remove();
     layer = null;
-    closePopover();
     sendOutline([]);
     return;
   }
@@ -188,7 +190,7 @@ function render() {
     const badge = document.createElement("button");
     badge.className = "pointedit-badge";
     badge.textContent = "Chat";
-    badge.onclick = () => openChat(sec);
+    badge.onclick = () => chatroom.openChat(sec);
     box.appendChild(badge);
     layer.appendChild(box);
   }
@@ -198,131 +200,49 @@ function sendToTab(payload: unknown) {
   chrome.runtime.sendMessage({ type: "bridge:send", payload });
 }
 
-function sendPrompt(sec: Section, prompt: string) {
-  chrome.runtime.sendMessage({
-    type: "bridge:send",
-    payload: {
-      type: "chat:send",
-      request: {
-        sectionId: sec.id,
-        selector: sec.selector,
-        classes: sec.classes,
-        text: sec.text,
-        htmlSnippet: sec.htmlSnippet,
-        prompt,
-        projectId: location.origin,
-        mode: "edit",
-      },
-    },
-  });
-}
-
-function closePopover() {
-  popover?.remove();
-  popover = null;
-}
-
-function openChat(sec: Section) {
-  closePopover();
-  sendToTab({
-    type: "section:select",
-    url: location.href,
-    section: toInfo(sec),
-  });
-  popover = document.createElement("div");
-  popover.className = "pointedit-popover";
-  popover.style.left = `${Math.max(8, sec.rect.left + 8)}px`;
-  popover.style.top = `${Math.max(8, sec.rect.top + 8)}px`;
-
-  const chip = document.createElement("div");
-  chip.className = "pointedit-chip";
-  chip.textContent = sec.selector;
-
-  const input = document.createElement("textarea");
-  input.className = "pointedit-input";
-  input.placeholder = "Describe the change...";
-
-  const row = document.createElement("div");
-  row.className = "pointedit-row";
-  const send = document.createElement("button");
-  send.className = "pointedit-send";
-  send.textContent = "Send";
-  send.onclick = () => {
-    const prompt = input.value.trim();
-    if (!prompt) return;
-    sendPrompt(sec, prompt);
-    closePopover();
-  };
-  const close = document.createElement("button");
-  close.className = "pointedit-close";
-  close.textContent = "x";
-  close.onclick = closePopover;
-  row.append(send, close);
-
-  popover.append(chip, input, row);
-  popover.addEventListener("click", (e) => e.stopPropagation());
-  document.documentElement.appendChild(popover);
-  input.focus();
-}
-
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg?.type === "toggle") {
     active = !active;
     render();
     return;
   }
-  if (msg?.type === "patch:propose") showResult(msg.proposal);
-  if (msg?.type === "error") showResult({ explanation: msg.message, diff: "" });
-  if (msg?.type === "patch:applied") {
-    showResult({ explanation: "Applied", diff: msg.files.join("\n") });
+  if (msg?.type === "chat:reply") chatroom.addReply(msg.text);
+  if (msg?.type === "patch:propose") chatroom.addProposal(msg.proposal);
+  if (msg?.type === "config:projects") {
+    chatroom.setProjects(Array.isArray(msg.projects) ? msg.projects : []);
+  }
+  if (msg?.type === "error") chatroom.showError(msg.message);
+  if (msg?.type === "patch:applied") chatroom.onApplied(msg.files ?? []);
+  if (msg?.type === "bridge:status") {
+    chatroom.setBridgeStatus({
+      connected: Boolean(msg.connected),
+      host: typeof msg.host === "string" ? msg.host : undefined,
+      port: typeof msg.port === "number" ? msg.port : undefined,
+    });
   }
 });
 
-type PatchProposal = { id?: string; explanation: string; diff: string };
-
-function showResult(proposal: PatchProposal) {
-  closePopover();
-  popover = document.createElement("div");
-  popover.className = "pointedit-popover";
-  popover.style.left = "8px";
-  popover.style.top = "8px";
-  const chip = document.createElement("div");
-  chip.className = "pointedit-chip";
-  chip.textContent = proposal.explanation;
-  const pre = document.createElement("pre");
-  pre.className = "pointedit-input";
-  pre.textContent = proposal.diff;
-  const row = document.createElement("div");
-  row.className = "pointedit-row";
-  const close = document.createElement("button");
-  close.className = "pointedit-close";
-  close.textContent = "Close";
-  close.onclick = closePopover;
-  row.appendChild(close);
-  if (proposal.id) {
-    const approve = document.createElement("button");
-    approve.className = "pointedit-send";
-    approve.textContent = "Approve";
-    approve.onclick = () => {
-      sendToTab({
-        type: "patch:apply",
-        request: { proposalId: proposal.id, projectId: location.origin },
-      });
-      closePopover();
-    };
-    row.appendChild(approve);
-  }
-  popover.append(chip, pre, row);
-  popover.addEventListener("click", (e) => e.stopPropagation());
-  document.documentElement.appendChild(popover);
-}
+chrome.runtime.sendMessage({ type: "bridge:status" }, (reply) => {
+  if (chrome.runtime.lastError || !reply) return;
+  chatroom.setBridgeStatus({
+    connected: Boolean(reply.connected),
+    host: typeof reply.host === "string" ? reply.host : undefined,
+    port: typeof reply.port === "number" ? reply.port : undefined,
+  });
+  if (Array.isArray(reply.projects)) chatroom.setProjects(reply.projects);
+});
 
 window.addEventListener("scroll", () => active && render(), { passive: true });
 
 document.addEventListener("mousemove", (event) => {
   if (!active) return;
   const hit = document.elementFromPoint(event.clientX, event.clientY);
-  if (!hit || hit.closest(".pointedit-layer,.pointedit-hover,.pointedit-popover")) {
+  if (
+    !hit ||
+    hit.closest(
+      ".pointedit-layer,.pointedit-hover,.pointedit-chat,.pointedit-popover",
+    )
+  ) {
     return;
   }
   if (hit === document.documentElement || hit === document.body) {

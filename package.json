@@ -10,6 +10,7 @@
   },
   "main": "./dist/extension.js",
   "activationEvents": [
+    "onStartupFinished",
     "onView:pointedit.view",
     "onCommand:pointedit.openPanel"
   ],
@@ -101,7 +102,9 @@
     "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js",
     "typecheck": "tsc --noEmit",
     "test": "esbuild test/*.test.ts --bundle --platform=node --format=esm --external:ws --outdir=dist --out-extension:.js=.mjs --log-level=error && node --test dist/*.test.mjs",
-    "build:chrome": "esbuild chrome-extension/background.ts chrome-extension/content.ts chrome-extension/popup.ts --bundle --format=iife --outdir=chrome-extension --log-level=error"
+    "build:chrome": "esbuild chrome-extension/background.ts chrome-extension/content.ts chrome-extension/options.ts --bundle --format=iife --outdir=chrome-extension --log-level=error",
+    "build:bridge": "esbuild src/bridge/cli.ts --bundle --platform=node --format=cjs --external:ws --outfile=dist/bridge.cjs --log-level=error",
+    "bridge": "npm run build:bridge --silent && node dist/bridge.cjs"
   },
   "dependencies": {
     "ws": "^8.18.0"

@@ -99,7 +99,12 @@ function runCli(
   });
 }
 
-async function askHttp(prompt: string, project: ProjectConfig, config: AiConfig) {
+async function askHttp(
+  prompt: string,
+  project: ProjectConfig,
+  config: AiConfig,
+  mode: ChatRequest["mode"],
+) {
   const apiKey = config.apiKey?.trim() || process.env.OPENAI_API_KEY;
   const baseUrl =
     config.baseUrl?.trim() ||
@@ -125,10 +130,14 @@ async function askHttp(prompt: string, project: ProjectConfig, config: AiConfig)
   if (!res.ok) throw new Error(`AI HTTP ${res.status}`);
   const contentType = res.headers.get("content-type") ?? "";
   const raw = await res.text();
-  return parseReply(extractHttpText(raw, contentType));
+  return parseReply(extractHttpText(raw, contentType), mode);
 }
 
-async function askCodex(prompt: string, root: string): Promise<AiResult> {
+async function askCodex(
+  prompt: string,
+  root: string,
+  mode: ChatRequest["mode"],
+): Promise<AiResult> {
   const dir = await mkdtemp(join(tmpdir(), "pointedit-"));
   const out = join(dir, "reply.txt");
   try {
@@ -148,7 +157,7 @@ async function askCodex(prompt: string, root: string): Promise<AiResult> {
       root,
       prompt,
     );
-    return parseReply((await readFile(out, "utf8")).trim());
+    return parseReply((await readFile(out, "utf8")).trim(), mode);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -158,9 +167,10 @@ export async function askAi(
   prompt: string,
   project: ProjectConfig,
   config: AiConfig = {},
+  mode: ChatRequest["mode"] = "edit",
 ): Promise<AiResult> {
   const backend = resolveBackend(config);
-  if (backend === "http") return askHttp(prompt, project, config);
+  if (backend === "http") return askHttp(prompt, project, config, mode);
   if (backend === "antigravity") {
     // plan mode keeps file writes behind the diff-approval flow.
     const stdout = await runCli(
@@ -168,14 +178,14 @@ export async function askAi(
       ["-p", prompt, "--output-format", "json", "--mode", "plan", "--no-server"],
       project.root,
     );
-    return parseReply(extractAgyText(stdout));
+    return parseReply(extractAgyText(stdout), mode);
   }
-  if (backend === "codex") return askCodex(prompt, project.root);
+  if (backend === "codex") return askCodex(prompt, project.root, mode);
   if (backend === "custom") {
     const command = config.command?.trim();
     if (!command) throw new Error("custom AI command is empty");
     const stdout = await runCli("sh", ["-c", command], project.root, prompt);
-    return parseReply(stdout);
+    return parseReply(stdout, mode);
   }
   // plan agent is read-only: keeps file writes behind the diff-approval flow.
   const { stdout } = await run(
@@ -183,7 +193,7 @@ export async function askAi(
     ["run", "--agent", "plan", "--format", "json", prompt],
     { timeout: 120000, cwd: project.root },
   );
-  return parseReply(extractOpencodeText(stdout));
+  return parseReply(extractOpencodeText(stdout), mode);
 }
 
 export function extractAgyText(stdout: string): string {
@@ -255,7 +265,11 @@ export function extractOpencodeText(stdout: string): string {
   return parts.join("\n").trim();
 }
 
-export function parseReply(text: string): AiResult {
+export function parseReply(
+  text: string,
+  mode: ChatRequest["mode"] = "edit",
+): AiResult {
+  if (mode === "explain") return { kind: "text", text: text.trim() };
   const match = text.match(/```diff\n([\s\S]*?)```/);
   if (match) {
     const explanation = text.replace(match[0], "").trim();

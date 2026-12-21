@@ -77,6 +77,14 @@ test("parseReply extracts diff fence", () => {
   assert.equal(parseReply("just text").kind, "text");
 });
 
+test("parseReply ignore diff fence in explain mode", () => {
+  const raw = "text\n```diff\n--- a/a\n+++ b/a\n@@ -1 +1 @@\n-x\n+y\n```\n";
+  const res = parseReply(raw, "explain");
+  assert.equal(res.kind, "text");
+  if (res.kind === "text") assert.match(res.text, /```diff/);
+  assert.equal(parseReply(raw, "edit").kind, "patch");
+});
+
 test("buildPrompt includes mode and delimiter", () => {
   const p = buildPrompt(
     {
@@ -143,6 +151,37 @@ test("parseClientMessage accepts sections:list and rejects bad entries", () => {
   assert.equal(
     parseClientMessage(
       JSON.stringify({ type: "sections:list", url: "http://x/", sections: [{}] }),
+    ),
+    null,
+  );
+});
+
+test("parseClientMessage validates config save", () => {
+  const config = {
+    projects: [{ id: "p", urlPattern: "localhost:3000", root: "/tmp/p" }],
+    sshAllowlist: ["srv"],
+    ai: {
+      backend: "http", baseUrl: "https://api.test/v1", model: "m",
+      command: "", apiKey: "sk-x",
+    },
+  };
+  const ok = parseClientMessage(
+    JSON.stringify({ type: "config:save", config }),
+  );
+  assert.equal(ok?.type, "config:save");
+  assert.equal(
+    parseClientMessage(JSON.stringify({ type: "config:get" }))?.type,
+    "config:get",
+  );
+  assert.equal(
+    parseClientMessage(
+      JSON.stringify({ type: "config:save", config: { ...config, ai: { ...config.ai, backend: "evil" } } }),
+    ),
+    null,
+  );
+  assert.equal(
+    parseClientMessage(
+      JSON.stringify({ type: "config:save", config: { ...config, projects: [{}] } }),
     ),
     null,
   );

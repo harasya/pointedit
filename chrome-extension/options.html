@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pointedit settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="options">
+    <h1>Pointedit</h1>
+    <p class="sub">Bridge connection, project mappings, and AI backend (same settings as the VS Code extension).</p>
+
+    <section>
+      <h2>Bridge connection</h2>
+      <div class="grid2">
+        <label class="field">
+          <span>Bridge host</span>
+          <input id="host" type="text" placeholder="127.0.0.1" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>Bridge port</span>
+          <input id="port" type="number" min="1" max="65535" placeholder="47611">
+        </label>
+      </div>
+      <p class="hint">
+        Remote bridge over SSH: run
+        <code>ssh -N -L 47611:127.0.0.1:47611 user@host</code>
+        and keep host <code>127.0.0.1</code>.
+      </p>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <div id="projects"></div>
+      <button id="add-project" type="button" class="secondary">+ Add project</button>
+    </section>
+
+    <section>
+      <h2>AI</h2>
+      <label class="field">
+        <span>Backend</span>
+        <select id="ai-backend">
+          <option value="auto">Auto (HTTP if key, else OpenCode CLI)</option>
+          <option value="http">HTTP (OpenAI-compatible)</option>
+          <option value="opencode">OpenCode CLI</option>
+          <option value="antigravity">Antigravity CLI</option>
+          <option value="codex">Codex CLI</option>
+          <option value="custom">Custom command</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>API key</span>
+        <input id="ai-key" type="password" autocomplete="off" placeholder="sk-...">
+      </label>
+      <label class="field">
+        <span>Base URL (optional)</span>
+        <input id="ai-base-url" type="text" placeholder="https://api.openai.com/v1">
+      </label>
+      <label class="field">
+        <span>Model (optional)</span>
+        <input id="ai-model" type="text" placeholder="gpt-4o-mini">
+      </label>
+      <label class="field">
+        <span>Custom command</span>
+        <input id="ai-command" type="text" placeholder="my-cli --flag">
+      </label>
+      <p class="hint">
+        Project and AI settings load from and save to the bridge's config.json;
+        the API key is stored on the bridge machine.
+      </p>
+    </section>
+
+    <div class="row">
+      <button id="save" type="button">Save settings</button>
+      <button id="test" type="button" class="secondary">Test connection</button>
+    </div>
+    <p id="status" class="status" role="status"></p>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

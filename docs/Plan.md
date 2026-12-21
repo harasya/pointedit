@@ -10,42 +10,67 @@
 - Bridge WebSocket host with token + origin checks, proposal store, apply.
 - VS Code activation: start bridge, commands `pointedit.openPanel`, `pointedit.copyToken`; minimal webview chat/diff/approve.
 - Chrome MV3 skeleton: manifest, content script heuristic sections + badges, background WS, CSS.
-- 7 unit tests passing: registry, SSH allowlist, diff parse/apply, traversal, AI reply, prompt build.
+- Unit tests for registry, SSH allowlist, diff parse/apply, traversal, AI reply, prompt build.
 
-## Phase 2 (done in working tree)
+## Phase 2–4 (done)
 
-- Panel webview now has project selector, mode selector (edit/explain), prompt textarea, Send button (Ctrl/Cmd+Enter), status line, Approve/Reject buttons.
-- Bridge WebSocket handshake verified by script: valid token + `vscode-webview://` origin gets `hello`, wrong token rejected, bad origin rejected.
-- Chrome extension has popup (`popup.html`/`popup.ts`) to store `pointeditPort` + `pointeditToken`, reconnects on change and on `bridge:reconnect`.
-- Content script popover replaces `window.prompt`.
-- `npm run build:chrome` bundles all three Chrome scripts.
+- Panel webview: project selector, mode selector (edit/explain), prompt textarea,
+  Send button (Ctrl/Cmd+Enter), status line, preview, Approve/Reject.
+- Bridge handshake verified: valid token + `vscode-webview://` origin → `hello`;
+  wrong token rejected; bad origin rejected.
+- Chrome extension: content script popover replaces `window.prompt`; CSS overlay;
+  background service worker discovers bridge via `/handshake`, reconnects every
+  3 s, retries port range from settings.
+- `opencode run --format json` verified live (JSONL `type:"text"` parts;
+  `extractOpencodeText` collects text, falls back to raw stdout).
+- HTTP path verified live against OpenAI-compatible gateway (SSE handling in
+  `extractHttpText`, plain JSON completions, raw fallback).
+- No `--auto`/auto-approve flag anywhere in the adapter.
+- `applyDiff` local verified: rewrite, backup, mismatch reject, `../` escape
+  reject, missing file reject. SSH apply verified against allowlisted host;
+  non-allowlisted host rejected.
+- `findCandidateFiles` verified local and via SSH.
 
-## Phase 3 (done in working tree)
+## Phase 5 (done in working tree)
 
-- `opencode run --format json` verified live: output is JSONL with `type:"text"` events carrying `part.text`. `extractOpencodeText` collects text parts; falls back to raw stdout if no JSON events.
-- HTTP path verified live against local 9router (`http://127.0.0.1:20128/v1`, model `hemat`): gateway returned `text/event-stream` chunks even without `stream:true`. `extractHttpText` handles SSE (`data:` lines, ignores `[DONE]`), plain JSON completions, and raw fallback.
-- No `--auto` / auto-approve flag anywhere in the adapter.
-- 12/12 unit tests pass (added SSE, JSON completion, fallback, opencode JSONL tests).
-
-## Phase 4 (verified in tests + live scripts)
-
-- `applyDiff` local verified: file rewritten, backup saved (`src__hero.jsx`), mismatch rejected, `../` escape rejected, missing file rejected. Covered by `test/apply.test.ts`.
-- `findCandidateFiles` local verified: finds file by class token, skips tokens shorter than 3 chars. Covered by test.
-- SSH apply verified live against `localhost` (sshd running on this machine) with allowlisted host: candidates found, diff applied via scp, remote file changed, backup saved. Non-allowlisted host rejected (`ssh host not allowed`).
-- Bridge handshake re-verified: valid token + `vscode-webview://` origin → `hello`; bad token → rejected; bad origin → rejected.
-- `npm run test` runs all tests (14 pass).
+- Chrome floating chatroom (`chatroom.ts`): dragged position remembered, minimize/
+  close, Edit/Explain tabs, selector shown, diff with Approve/Reject, messages,
+  pending spinner, status/notices, error display (`diff.ts` for diff rendering).
+- Explain fix: `chat:reply` server message; `parseReply(text, mode="edit")`
+  returns text for Explain; `askAi` threads mode; `submitChat` returns
+  `PatchProposal | { text }`.
+- Settings sync: bridge protocol `config:get`/`config:save` with
+  `ConfigSnapshot`/`ConfigSaveRequest` and `parseConfigSave` validation;
+  `startBridge` `getConfig`/`saveConfig`; standalone `cli.ts` reads/writes
+  `config.json` (chmod 600, `apiKey`), VS Code settings sync.
+- Settings UI moved out of browser extension management: `options_ui` removed
+  from `manifest.json`; chatroom gear (⚙) button opens `options.html` in a
+  popup window (`chrome.windows.create({ type: "popup", width: 480, height: 680 })`)
+  via background `open:options`. Form: host/port, projects with optional SSH,
+  SSH allowlist, AI backend/key/base-url/model/command, Test connection, Save.
+- Per-tab project selector in chatroom dropdown ("Auto (match URL)" + projects);
+  background caches projects from `config:get`/`config:data` broadcasts and
+  pushes `config:projects` to tabs; projectId sent in `chat:send`/`patch:apply`.
+- `onStartupFinished` activation so the IDE starts the bridge without opening the
+  Pointedit view; status bar shows bridge client count.
+- Tests: 26 passing (`npm test`), including Explain-mode `parseReply`,
+  `parseConfigSave` validation, WS config roundtrip.
 
 ## Next steps (in order)
 
-1. **Real VS Code E2E**: open extension in VS Code, confirm webview origin header value matches allowlist, panel chat → proposal → Approve writes file.
-2. **Real Chrome E2E**: load unpacked extension, popup save port/token, select section on localhost, popover send, proposal appears.
-3. **Adopt proven features**: DOM→source mapping (`file:line`), element screenshot, Explain read-only mode UI wiring, undo from backup.
-4. **Panel section context**: content script requests currently use `projectId: location.host`; verify registry resolution and optionally let popover select project explicitly.
-5. **Security gate**: review all 20 points before release; verify no secret leaks, origin checks, path guards.
+1. **Real E2E in target browser/IDE**: verify section overlay, chatroom, gear
+   settings save, project dropdown, Edit diff/Approve, Explain text on the LAN
+   page through an IDE-forwarded port.
+2. **Adopt proven features**: DOM→source mapping (`file:line`), element
+   screenshot, undo from backup.
+3. **Security gate**: run the 20-point review before release; verify no secret
+   leaks, origin checks, path guards, config save validation.
 
 ## Open risks
 
-- Webview origin string in real VS Code may differ from `vscode-webview://`; check `req.headers.origin` and adjust allowlist safely.
-- `applyDiff` remote path uses `${ssh.path}/${p.file}`; fine after `isInsideRoot`.
-- Backup dir is `context.globalStorageUri.fsPath`; make sure directory exists (writer creates recursively).
-- `opencode` JSON output shape unverified; treat unknown as plain text.
+- IDE port forwarding for `47611` may need a one-time manual forward, and can
+  drop after reconnect.
+- Backup dir from IDE runs uses extension global storage; ensure directory
+  exists (writer creates recursively).
+- CLI output shapes for non-opencode backends are unverified; unknown output is
+  treated as plain text.

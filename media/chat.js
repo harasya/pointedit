@@ -24,6 +24,7 @@ const state = {
   thread: [],
   pending: null,
   applied: null,
+  reply: null,
   error: null,
 };
 
@@ -224,18 +225,27 @@ function renderProposal(proposal) {
     state.error = null;
     renderResult();
   };
-  const more = document.createElement("button");
-  more.type = "button";
-  more.className = "secondary";
-  more.textContent = "···";
-  more.title = "Proposal options";
-  actions.append(approve, reject, more);
+  actions.append(approve, reject);
 
   const caption = document.createElement("p");
   caption.className = "approve-note";
   const targetUrl = state.currentUrl || "preview";
   caption.textContent = `Approve will write to ${file} and reload ${targetUrl}`;
   card.append(botHead, text, diffCard, actions, caption);
+  resultEl.append(card);
+}
+
+function renderReply(text) {
+  const card = document.createElement("article");
+  card.className = "msg-bot";
+  const head = document.createElement("div");
+  head.className = "bot-head";
+  head.innerHTML =
+    '<svg class="sparkle-icon" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.5 4.5L14 7l-4.5 1.5L8 13l-1.5-4.5L2 7l4.5-1.5L8 1z"/></svg><span class="bot-name">pointedit</span><span class="bot-meta">AI &middot; just now</span>';
+  const body = document.createElement("p");
+  body.className = "proposal-text";
+  body.textContent = text;
+  card.append(head, body);
   resultEl.append(card);
 }
 
@@ -250,7 +260,8 @@ function note(text, className) {
 function renderResult() {
   resultEl.replaceChildren();
   const hasOutput =
-    state.thread.length > 0 || state.loading || state.pending || state.applied || state.error;
+    state.thread.length > 0 || state.loading || state.pending ||
+    state.applied || state.reply || state.error;
   if (!hasOutput) {
     const welcome = document.createElement("div");
     welcome.className = "welcome";
@@ -296,8 +307,9 @@ function renderResult() {
     row.append(bubble, avatar);
     resultEl.append(row);
   }
-  if (state.loading) note("Waiting for AI proposal...", "notice");
+  if (state.loading) note("Waiting for AI reply...", "notice");
   if (state.error) note(state.error, "error");
+  if (state.reply) renderReply(state.reply);
   if (state.applied) note(`Applied: ${state.applied.join(", ")}`, "applied");
   if (state.pending) renderProposal(state.pending);
   resultEl.scrollTop = resultEl.scrollHeight;
@@ -315,6 +327,7 @@ function sendChat(customPrompt, customSection) {
   state.loading = true;
   state.pending = null;
   state.applied = null;
+  state.reply = null;
   state.error = null;
   state.lastProjectId = projectEl.value;
   state.thread.push({ prompt, selector: section.selector || "" });
@@ -357,9 +370,17 @@ window.addEventListener("message", (event) => {
     projects = Array.isArray(msg.projects) ? msg.projects : [];
     renderProjects();
   }
+  if (msg?.type === "chat:reply") {
+    state.loading = false;
+    state.pending = null;
+    state.reply = typeof msg.text === "string" ? msg.text : "";
+    state.error = null;
+    state.applied = null;
+  }
   if (msg?.type === "patch:propose") {
     state.loading = false;
     state.pending = msg.proposal;
+    state.reply = null;
     state.error = null;
     state.applied = null;
   }

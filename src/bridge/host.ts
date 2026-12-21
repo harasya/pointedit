@@ -7,6 +7,8 @@ import { WebSocketServer, type WebSocket } from "ws";
 import {
   parseClientMessage,
   type ChatRequest,
+  type ConfigSaveRequest,
+  type ConfigSnapshot,
   type PatchProposal,
   type ProjectConfig,
   type SectionInfo,
@@ -25,6 +27,10 @@ export interface BridgeOptions {
   sshAllowlist: string[];
   backupDir: string;
   getAiConfig?: () => Promise<AiConfig> | AiConfig;
+  getConfig?: () => Promise<ConfigSnapshot> | ConfigSnapshot;
+  saveConfig?: (
+    config: ConfigSaveRequest,
+  ) => Promise<ConfigSnapshot> | ConfigSnapshot;
   onProposal?: (proposal: PatchProposal) => void;
   onClientsChanged?: (count: number) => void;
   onSections?: (sections: SectionInfo[]) => void;
@@ -36,7 +42,7 @@ export interface Bridge {
   token: string;
   close(): Promise<void>;
   broadcast(msg: ServerMessage): void;
-  submitChat(request: ChatRequest): Promise<PatchProposal | string>;
+  submitChat(request: ChatRequest): Promise<PatchProposal | { text: string }>;
   applyProposal(proposalId: string, projectId: string): Promise<string[]>;
 }
 
@@ -75,16 +81,20 @@ export async function startBridge(opts: BridgeOptions): Promise<Bridge> {
   const server: Server = createServer((req, res) => {
     if (req.method === "GET" && req.url === "/handshake") {
       const origin = req.headers.origin ?? "";
-      if (!/^chrome-extension:\/\//.test(origin)) {
+      const fromExtension = /^chrome-extension:\/\//.test(origin);
+      // MV3 service-worker fetches carry no Origin; a browser page cannot read
+      // the body without Access-Control-Allow-Origin, so omit it there.
+      if (origin && !fromExtension) {
         res.writeHead(403);
         res.end();
         return;
       }
-      res.writeHead(200, {
+      const headers: Record<string, string> = {
         "Content-Type": "application/json",
-        "Access-Control-Allow-Origin": origin,
         "Cache-Control": "no-store",
-      });
+      };
+      if (fromExtension) headers["Access-Control-Allow-Origin"] = origin;
+      res.writeHead(200, headers);
       res.end(JSON.stringify({ token }));
       return;
     }
@@ -118,9 +128,9 @@ export async function startBridge(opts: BridgeOptions): Promise<Bridge> {
 
   async function submitChat(
     request: ChatRequest,
-  ): Promise<PatchProposal | string> {
+  ): Promise<PatchProposal | { text: string }> {
     const project = resolveProject(opts.projects, request.projectId);
-    if (!project) return "project not mapped";
+    if (!project) throw new Error("project not mapped");
     const textHint = request.text.trim().split(/\n+/)[0]?.slice(0, 32).trim();
     const generic = new Set(["flex", "grid", "block", "hidden", "relative", "absolute", "group"]);
     const specificClasses = request.classes.filter((c) => !generic.has(c));
@@ -137,8 +147,13 @@ export async function startBridge(opts: BridgeOptions): Promise<Bridge> {
     );
     const snippets = await readCandidateSnippets(project, candidates);
     const prompt = buildPrompt(request, candidates, snippets);
-    const result = await askAi(prompt, project, await opts.getAiConfig?.());
-    if (result.kind === "text") return result.text;
+    const result = await askAi(
+      prompt,
+      project,
+      await opts.getAiConfig?.(),
+      request.mode,
+    );
+    if (result.kind === "text") return { text: result.text };
     const proposal: PatchProposal = {
       id: randomBytes(6).toString("hex"),
       diff: result.diff,
@@ -190,10 +205,21 @@ export async function startBridge(opts: BridgeOptions): Promise<Bridge> {
       }
       if (msg.type === "chat:send") {
         const out = await submitChat(msg.request);
-        if (typeof out === "string") {
-          return send(ws, { type: "error", message: out });
+        if ("text" in out) {
+          return send(ws, { type: "chat:reply", text: out.text });
         }
         return send(ws, { type: "patch:propose", proposal: out });
+      }
+      if (msg.type === "config:get") {
+        if (!opts.getConfig) throw new Error("settings unavailable");
+        const config = await opts.getConfig();
+        return send(ws, { type: "config:data", config });
+      }
+      if (msg.type === "config:save") {
+        if (!opts.saveConfig) throw new Error("settings are read-only here");
+        const config = await opts.saveConfig(msg.config);
+        opts.projects.splice(0, opts.projects.length, ...config.projects);
+        return broadcast({ type: "config:data", config });
       }
       if (msg.type === "patch:apply") {
         await applyProposal(msg.request.proposalId, msg.request.projectId);

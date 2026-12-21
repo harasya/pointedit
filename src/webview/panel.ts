@@ -77,6 +77,10 @@ export class PointeditViewProvider implements vscode.WebviewViewProvider {
     this.post(this.sidebarView?.webview, { type: "section:selected", section });
   }
 
+  notifyConfigUpdated(projects: ProjectConfig[]): void {
+    this.broadcast({ type: "config:updated", projects });
+  }
+
   private post(webview: vscode.Webview | undefined, msg: object): void {
     void webview?.postMessage(msg);
   }
@@ -291,10 +295,10 @@ export class PointeditViewProvider implements vscode.WebviewViewProvider {
         const request = parseChatRequest(msg.request);
         if (!request) return;
         const out = await this.bridge.submitChat(request);
-        if (typeof out !== "string") {
-          await webview.postMessage({ type: "patch:propose", proposal: out });
+        if ("text" in out) {
+          await webview.postMessage({ type: "chat:reply", text: out.text });
         } else {
-          await webview.postMessage({ type: "error", message: out });
+          await webview.postMessage({ type: "patch:propose", proposal: out });
         }
       }
       if (msg.type === "patch:apply") {
