@@ -3,3 +3,13 @@ dist/
 *.vsix
 
 .playwright-mcp/
+.taste-skill/direction.json
+.taste-skill/inspect/desktop-fold.jpg
+.taste-skill/inspect/desktop-page-01.jpg
+.taste-skill/inspect/desktop-page-02.jpg
+.taste-skill/inspect/mobile-fold.jpg
+.taste-skill/inspect/mobile-page-01.jpg
+.taste-skill/inspect/report.json
+.taste-skill/inspect/tablet-fold.jpg
+.taste-skill/inspect/tablet-page-01.jpg
+.taste-skill/inspect/tablet-page-02.jpg
