@@ -211,6 +211,47 @@
   color: var(--muted);
 }
 
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes swapIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-copy > * {
+  animation: riseIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-copy > *:nth-child(1) { animation-delay: 40ms; }
+.hero-copy > *:nth-child(2) { animation-delay: 100ms; }
+.hero-copy > *:nth-child(3) { animation-delay: 160ms; }
+.hero-copy > *:nth-child(4) { animation-delay: 220ms; }
+.hero-copy > *:nth-child(5) { animation-delay: 280ms; }
+
+.hero-stage {
+  animation: riseIn 620ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.diff:not([hidden]),
+.explain-box:not([hidden]) {
+  animation: swapIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Footer */
 .site-foot {
   padding: 56px 24px 36px;
@@ -269,8 +310,8 @@
   }
 
   .hero {
-    grid-template-columns: 1fr;
-    padding-top: 28px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 16px 40px;
   }
 
   .hero-stage {
@@ -294,7 +335,7 @@
     animation: none !important;
   }
 
-  .js .reveal {
+  .js .will-reveal {
     opacity: 1 !important;
     transform: none !important;
   }
