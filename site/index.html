@@ -3,11 +3,77 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pointedit — point at a section, approve the diff</title>
+<title>Pointedit — Visual Section Editor &amp; AI Diff Approval for VS Code</title>
 <meta name="description" content="Inspect a section on your live page, chat with AI, and merge its unified diff. Nothing is written until you approve.">
-<meta property="og:title" content="Pointedit — point at a section, approve the diff">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Pointedit — Visual Section Editor &amp; AI Diff Approval for VS Code">
 <meta property="og:description" content="Inspect a section on your live page, chat with AI, and merge its unified diff. Nothing is written until you approve.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Pointedit">
+<meta property="og:image" content="/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pointedit — Visual Section Editor &amp; AI Diff Approval for VS Code">
+<meta name="twitter:description" content="Inspect a section on your live page, chat with AI, and merge its unified diff. Nothing is written until you approve.">
+<meta name="twitter:image" content="/og-image.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Pointedit",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS, Linux, Windows",
+      "description": "Inspect a section on your live page, chat with AI, and merge its unified diff in VS Code or Antigravity. Nothing is written until you approve.",
+      "downloadUrl": "https://marketplace.visualstudio.com/items?itemName=Harasya.pointedit",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does it send my code anywhere?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only to the AI backend you configure. The bridge runs on loopback, and the HTTP backend uses the API key you provide in IDE SecretStorage, config.json, or OPENAI_API_KEY."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which editors and browsers work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "VS Code and Antigravity (extension engine ^1.90) start the bridge and host the panel. The browser side is a Manifest V3 Chromium extension that injects on localhost, 127.0.0.1, and LAN pages."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it edit without asking?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Edit mode returns a unified diff with Approve and Reject; nothing is written until Approve. Explain mode returns plain text only."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I have to use the IDE?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Build the standalone bridge and run node dist/bridge.cjs /path/to/workspace-or-config.json; the browser extension discovers it on the same port."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <link rel="icon" href="logo.svg">
 <link rel="preconnect" href="https://api.fontshare.com">
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
