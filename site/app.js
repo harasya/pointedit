@@ -109,6 +109,46 @@
     render();
   }
 
+  const howSteps = document.getElementById("how-steps");
+  const howStage = document.getElementById("how-stage");
+  if (howSteps && howStage) {
+    const triggers = [...howSteps.querySelectorAll(".step-trigger")];
+    const panes = [...howStage.querySelectorAll(".how-pane")];
+    const titleEl = document.getElementById("how-stage-title");
+    const counterEl = document.getElementById("how-counter");
+    const prevBtn = document.getElementById("how-prev");
+    const nextBtn = document.getElementById("how-next");
+    const titles = {
+      1: "Browser — localhost:3000",
+      2: "Extension — Chatroom",
+      3: "Bridge — 127.0.0.1:47611",
+      4: "IDE — Pointedit panel"
+    };
+    let activeStep = 1;
+
+    const setStep = (step) => {
+      activeStep = ((step - 1 + triggers.length) % triggers.length) + 1;
+      triggers.forEach((btn) => {
+        const on = Number(btn.dataset.howStep) === activeStep;
+        btn.classList.toggle("is-on", on);
+        if (on) btn.setAttribute("aria-current", "step");
+        else btn.removeAttribute("aria-current");
+      });
+      panes.forEach((pane) => {
+        pane.hidden = Number(pane.dataset.howPane) !== activeStep;
+      });
+      titleEl.textContent = titles[activeStep];
+      counterEl.textContent = `0${activeStep} / 0${triggers.length}`;
+    };
+
+    triggers.forEach((btn) =>
+      btn.addEventListener("click", () => setStep(Number(btn.dataset.howStep)))
+    );
+    prevBtn.addEventListener("click", () => setStep(activeStep - 1));
+    nextBtn.addEventListener("click", () => setStep(activeStep + 1));
+    setStep(1);
+  }
+
   const revealEls = [...document.querySelectorAll(".reveal")];
   if (!("IntersectionObserver" in window) || revealEls.length === 0) {
     return;

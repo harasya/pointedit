@@ -176,40 +176,103 @@
 <section class="how" id="how">
   <div class="how-copy">
     <h2>Live page to written file.</h2>
-    <ol class="steps">
+    <p class="how-intro">Select a step to see what happens in your browser, the local bridge, and your editor.</p>
+    <ol class="steps" id="how-steps">
       <li class="reveal">
-        <h3>Open the page</h3>
-        <p>The Chrome extension outlines sections heuristically and puts a Chat badge on each one.</p>
+        <button type="button" class="step-trigger is-on" data-how-step="1" aria-current="step">
+          <span class="step-num">01</span>
+          <span class="step-body">
+            <strong>Open the page</strong>
+            <span>The Chrome extension outlines sections heuristically and puts a Chat badge on each one.</span>
+          </span>
+        </button>
       </li>
       <li class="reveal">
-        <h3>Pick a section and a mode</h3>
-        <p>Choose Edit for a diff or Explain for plain text, then pick the project. Auto matches the URL for you.</p>
+        <button type="button" class="step-trigger" data-how-step="2">
+          <span class="step-num">02</span>
+          <span class="step-body">
+            <strong>Pick a section and a mode</strong>
+            <span>Choose Edit for a diff or Explain for plain text, then pick the project. Auto matches the URL for you.</span>
+          </span>
+        </button>
       </li>
       <li class="reveal">
-        <h3>The bridge finds the source</h3>
-        <p>Candidate files are searched with ripgrep locally or over SSH, and your configured AI backend proposes a unified diff.</p>
+        <button type="button" class="step-trigger" data-how-step="3">
+          <span class="step-num">03</span>
+          <span class="step-body">
+            <strong>The bridge finds the source</strong>
+            <span>Candidate files are searched with ripgrep locally or over SSH, and your configured AI backend proposes a unified diff.</span>
+          </span>
+        </button>
       </li>
       <li class="reveal">
-        <h3>Approve to write</h3>
-        <p>Approve writes the file and keeps a backup. Reject leaves the source untouched.</p>
+        <button type="button" class="step-trigger" data-how-step="4">
+          <span class="step-num">04</span>
+          <span class="step-body">
+            <strong>Approve to write</strong>
+            <span>Approve writes the file and keeps a backup. Reject leaves the source untouched.</span>
+          </span>
+        </button>
       </li>
     </ol>
   </div>
   <aside class="how-aside reveal" data-ui>
-    <div class="preview-card">
+    <div class="preview-card how-stage" id="how-stage">
       <div class="chat-head">
-        <span class="brand-mini">Pointedit panel</span>
-        <code class="section-target">src/pages/index.tsx</code>
+        <span class="brand-mini" id="how-stage-title">Browser — localhost:3000</span>
+        <span class="how-pager">
+          <button type="button" class="pager-btn" id="how-prev" aria-label="Previous step">←</button>
+          <code class="section-target" id="how-counter">01 / 04</code>
+          <button type="button" class="pager-btn" id="how-next" aria-label="Next step">→</button>
+        </span>
       </div>
-      <div class="diff">
-        <div class="diff-head">src/pages/index.tsx</div>
-        <div class="line del"><span class="sign">-</span><code>&lt;Section className="hero gap-4"&gt;</code></div>
-        <div class="line add"><span class="sign">+</span><code>&lt;Section className="hero gap-3"&gt;</code></div>
-        <div class="line"><span class="sign"> </span><code>&lt;HeroTitle /&gt;</code></div>
+
+      <div class="how-pane" data-how-pane="1">
+        <div class="mini-browser">
+          <div class="mini-bar"><span></span><span></span><span></span><code>localhost:3000</code></div>
+          <div class="mini-dom">
+            <div class="dom-box"><code>header</code><span class="dom-badge">Chat</span></div>
+            <div class="dom-box is-outlined"><code>section.hero</code><span class="dom-badge is-hot">Chat</span></div>
+            <div class="dom-box"><code>section.pricing</code><span class="dom-badge">Chat</span></div>
+          </div>
+        </div>
+        <p class="how-caption">Pointedit outlines detected sections and attaches a <code>Chat</code> badge without modifying your app bundle.</p>
       </div>
-      <div class="actions">
-        <span class="btn btn-approve is-static">Approve</span>
-        <span class="btn btn-reject is-static">Reject</span>
+
+      <div class="how-pane" data-how-pane="2" hidden>
+        <div class="mini-form">
+          <div class="mini-row">
+            <span class="mini-label">Mode</span>
+            <span class="mini-pills"><em class="is-on">Edit</em><em>Explain</em></span>
+          </div>
+          <div class="mini-row">
+            <span class="mini-label">Project</span>
+            <code class="mini-select">Auto (localhost:3000 → site)</code>
+          </div>
+          <div class="mini-prompt">Tighten the vertical gap in hero and keep the headline on two lines.</div>
+        </div>
+        <p class="how-caption">The extension sends the DOM selector, outerHTML snippet, and instruction over <code>ws://127.0.0.1:47611</code>.</p>
+      </div>
+
+      <div class="how-pane" data-how-pane="3" hidden>
+        <div class="mini-term">
+          <div class="term-line"><span class="term-tag">WS</span><code>token verified (origin: chrome-extension://…)</code></div>
+          <div class="term-line"><span class="term-tag">RG</span><code>rg -n "hero gap-4" ~/code/site/src</code></div>
+          <div class="term-line is-match"><span class="term-tag">HIT</span><code>src/pages/index.tsx:14</code></div>
+          <div class="term-line"><span class="term-tag">AI</span><code>proposing unified diff (0 bytes written)</code></div>
+        </div>
+        <p class="how-caption">The bridge resolves candidate files locally or over SSH allowlist, then requests a unified diff from your AI backend.</p>
+      </div>
+
+      <div class="how-pane" data-how-pane="4" hidden>
+        <div class="diff">
+          <div class="diff-head">src/pages/index.tsx</div>
+          <div class="line del"><span class="sign">-</span><code>&lt;Section className="hero gap-4"&gt;</code></div>
+          <div class="line add"><span class="sign">+</span><code>&lt;Section className="hero gap-3"&gt;</code></div>
+          <div class="line"><span class="sign"> </span><code>&lt;HeroTitle /&gt;</code></div>
+        </div>
+        <div class="mini-backup">Backup ready: <code>.pointedit-backups/index.tsx.bak</code></div>
+        <p class="how-caption">Nothing touches disk until you click <strong>Approve</strong> in the chatroom or IDE panel.</p>
       </div>
     </div>
     <p class="aside-note">Backups go to the extension storage or the <code>backupDir</code> you set in <code>config.json</code>.</p>
