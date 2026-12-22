@@ -3,6 +3,8 @@
 Inspect page sections on a local/LAN page, attach a chat instruction, and let AI
 propose a unified diff. Files are only written after you approve.
 
+Website: https://pointedit.my.id/
+
 ## Components
 
 - **VS Code / Antigravity extension** (`src/`, `media/`): starts the bridge on
