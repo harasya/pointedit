@@ -139,8 +139,24 @@ async function connect() {
   };
 }
 
+async function toggleOnTab(tabId: number) {
+  try {
+    await chrome.tabs.sendMessage(tabId, { type: "toggle" });
+    return;
+  } catch {
+    // Content script not injected yet (e.g. custom LAN or staging origin).
+  }
+  try {
+    await chrome.scripting.insertCSS({ target: { tabId }, files: ["content.css"] });
+    await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
+    await chrome.tabs.sendMessage(tabId, { type: "toggle" });
+  } catch {
+    // Restricted page (chrome://, Web Store, etc.).
+  }
+}
+
 chrome.action?.onClicked.addListener((tab) => {
-  if (tab.id) notify(tab.id, { type: "toggle" });
+  if (tab.id) void toggleOnTab(tab.id);
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {

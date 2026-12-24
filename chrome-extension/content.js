@@ -476,6 +476,8 @@
   }
 
   // chrome-extension/content.ts
+  var alreadyLoaded = Boolean(window.__pointeditLoaded);
+  window.__pointeditLoaded = true;
   var chatroom = createChatroom((payload) => sendToTab(payload));
   var SECTION_SELECTOR = [
     "header",
@@ -647,7 +649,7 @@
   function sendToTab(payload) {
     chrome.runtime.sendMessage({ type: "bridge:send", payload });
   }
-  chrome.runtime.onMessage.addListener((msg) => {
+  if (!alreadyLoaded) chrome.runtime.onMessage.addListener((msg) => {
     if (msg?.type === "toggle") {
       active = !active;
       render();

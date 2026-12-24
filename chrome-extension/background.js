@@ -119,8 +119,21 @@
       });
     };
   }
+  async function toggleOnTab(tabId) {
+    try {
+      await chrome.tabs.sendMessage(tabId, { type: "toggle" });
+      return;
+    } catch {
+    }
+    try {
+      await chrome.scripting.insertCSS({ target: { tabId }, files: ["content.css"] });
+      await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
+      await chrome.tabs.sendMessage(tabId, { type: "toggle" });
+    } catch {
+    }
+  }
   chrome.action?.onClicked.addListener((tab) => {
-    if (tab.id) notify(tab.id, { type: "toggle" });
+    if (tab.id) void toggleOnTab(tab.id);
   });
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg?.type === "bridge:status") {

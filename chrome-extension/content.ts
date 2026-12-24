@@ -1,5 +1,14 @@
 import { createChatroom, isChatElement } from "./chatroom";
 
+declare global {
+  interface Window {
+    __pointeditLoaded?: boolean;
+  }
+}
+
+const alreadyLoaded = Boolean(window.__pointeditLoaded);
+window.__pointeditLoaded = true;
+
 const chatroom = createChatroom((payload) => sendToTab(payload));
 
 const SECTION_SELECTOR = [
@@ -200,7 +209,7 @@ function sendToTab(payload: unknown) {
   chrome.runtime.sendMessage({ type: "bridge:send", payload });
 }
 
-chrome.runtime.onMessage.addListener((msg) => {
+if (!alreadyLoaded) chrome.runtime.onMessage.addListener((msg) => {
   if (msg?.type === "toggle") {
     active = !active;
     render();

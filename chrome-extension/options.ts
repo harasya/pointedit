@@ -44,6 +44,12 @@ function errorText(err: unknown): string {
   return err instanceof Error ? err.message : "failed";
 }
 
+async function ensureHostPermission(host: string): Promise<boolean> {
+  if (host === "127.0.0.1" || host === "localhost") return true;
+  if (!chrome.permissions?.request) return true;
+  return chrome.permissions.request({ origins: [`http://${host}/*`] });
+}
+
 function readConnection(): Connection | null {
   const host = hostEl.value.trim() || "127.0.0.1";
   const port = Number(portEl.value || 47611);
@@ -281,6 +287,11 @@ saveEl.onclick = async () => {
     command: aiCommandEl.value.trim(),
     ...(apiKey ? { apiKey } : {}),
   };
+  const allowed = await ensureHostPermission(conn.host);
+  if (!allowed) {
+    show(`Permission denied for http://${conn.host}/*`, true);
+    return;
+  }
   await chrome.storage.local.set({
     pointeditHost: conn.host,
     pointeditPort: conn.port,
@@ -305,6 +316,11 @@ saveEl.onclick = async () => {
 testEl.onclick = async () => {
   const conn = readConnection();
   if (!conn) return;
+  const allowed = await ensureHostPermission(conn.host);
+  if (!allowed) {
+    show(`Permission denied for http://${conn.host}/*`, true);
+    return;
+  }
   show("Testing...");
   try {
     const res = await fetch(`http://${conn.host}:${conn.port}/handshake`, {

@@ -1,58 +1,93 @@
 # Pointedit
 
-Inspect page sections on a local/LAN page, attach a chat instruction, and let AI
-propose a unified diff. Files are only written after you approve.
+Click any section on your live local page, attach a chat instruction, and let
+your AI backend propose a unified diff. **Nothing is written until you approve.**
 
-Website: https://pointedit.my.id/
+Website: [pointedit.my.id](https://pointedit.my.id/) ·
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Harasya.pointedit)
+
+![Pointedit demo: click a live section, chat instruction, approve unified diff](https://pointedit.my.id/demo/pointedit-demo.gif)
+
+Demo videos: [16:9 MP4](https://pointedit.my.id/demo/pointedit-demo-16x9.mp4) ·
+[9:16 Shorts/Reels MP4](https://pointedit.my.id/demo/pointedit-demo-9x16.mp4)
+
+## Why Pointedit
+
+- **Click-to-diff workflow:** inspect rendered sections directly in the browser
+  instead of copying file paths and DOM snippets into chat.
+- **No silent overwrites:** Edit mode always returns a unified diff with
+  **Approve** / **Reject** and automatic file backups. Explain mode returns
+  plain text only.
+- **Bring your own AI:** use an OpenAI-compatible HTTP API key or CLI backends
+  (`opencode`, `antigravity`, `codex`, or a custom command).
+- **Local-first & guarded:** loopback bridge (`127.0.0.1:47611`), per-session
+  token, origin checks, SSH allowlist, and path-traversal guards.
 
 ## Components
 
 - **VS Code / Antigravity extension** (`src/`, `media/`): starts the bridge on
-  `127.0.0.1:47611` when the IDE activates, opens the panel, shows proposals,
-  applies approved diffs.
-- **Bridge** (`src/bridge/`): WebSocket server on `127.0.0.1` with token auth,
-  project registry (local/SSH), candidate file search, AI adapter, diff apply
-  with backup. Runs either inside the IDE extension or standalone
-  (`dist/bridge.cjs`).
-- **Browser extension** (`chrome-extension/`, MV3): injects on
-  `localhost`/`127.0.0.1`/LAN pages, outlines sections heuristically, adds a
-  Chat badge per section, shows the floating chatroom, forwards requests to the
-  bridge.
+  `127.0.0.1:47611` on startup, hosts the side panel, and applies approved
+  diffs.
+- **Bridge** (`src/bridge/`): WebSocket server with token auth, project
+  registry (local/SSH), `rg` file search, AI adapter, and backup-first diff
+  writer. Runs inside the IDE or standalone (`dist/bridge.cjs`).
+- **Browser extension** (`chrome-extension/`, MV3): runs on `localhost` /
+  `127.0.0.1` automatically and on custom LAN/staging tabs when you click the
+  toolbar icon.
 
-## Quick start (IDE remote + tunnel)
+## Quick start (local dev — 30 seconds)
 
-1. Open IDE → Remote-SSH to the server → open the project folder. The extension
-   activates on startup and starts the bridge on `127.0.0.1:47611`.
-2. Forward port `47611` from the server to your machine. IDEs often do not
-   auto-forward a bridge port; use **Ports** panel → `+ Forward a Port` →
-   `47611` once (host `127.0.0.1`). Verify locally:
-   `curl -s http://127.0.0.1:47611/handshake` → `{"token":"..."}`.
-3. Load `chrome-extension/` unpacked in your browser (env note: Dia is
-   Chromium-based; use `chrome://extensions` developer mode or `dia://extensions`).
-4. Open the target page → click the Pointedit toolbar icon → click a section
-   **Chat** badge → pick **Edit** or **Explain** → choose project (default
-   "Auto (match URL)") → **Send**. **Edit** returns a diff with
-   **Approve**/**Reject**; **Explain** returns plain text only.
+1. Install **Pointedit** from the
+   [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Harasya.pointedit)
+   and open your web project folder. The bridge starts automatically on
+   `127.0.0.1:47611`.
+2. Load `chrome-extension/` unpacked in Chrome/Chromium (`chrome://extensions` →
+   Developer mode → **Load unpacked**).
+3. Configure your AI backend via VS Code settings (`pointedit.aiBackend`,
+   `pointedit.aiBaseUrl`, `pointedit.aiModel`) or the gear (**⚙**) icon in the
+   chatroom.
+4. Open `http://localhost:<port>` → click the **Pointedit** toolbar icon → click
+   a section **Chat** badge → choose **Edit** or **Explain** → **Send**.
 
-See `docs/Setup.md` for the full setup (always-on bridge service, Mac launchd
-SSH tunnel, rsync update flow).
+## Advanced: IDE Remote-SSH + tunnel
+
+1. Open VS Code / Antigravity → Remote-SSH to your server → open the project
+   folder.
+2. Forward port `47611` in the **Ports** panel (`+ Forward a Port` → `47611`,
+   host `127.0.0.1`). Verify locally:
+   ```bash
+   curl -s http://127.0.0.1:47611/handshake   # {"token":"..."}
+   ```
+3. Open your dev URL, click the Pointedit toolbar icon (`activeTab` injects on
+   demand for custom LAN hosts), and approve diffs as usual.
+
+See [`docs/Setup.md`](docs/Setup.md) for standalone bridge services and macOS
+LaunchAgent tunnel options.
 
 ## Settings (gear in chatroom)
 
-Click the **⚙** button in the chatroom header (next to minimize/close) to open
-the settings window. Fields: bridge host/port, projects (ID, URL pattern, root,
-optional SSH host/path), SSH allowlist, AI backend, API key, base URL, model,
-custom command, plus **Test connection** and **Save**.
+Click **⚙** in the chatroom header to configure bridge host/port, projects (ID,
+URL pattern, root, optional SSH host/path), SSH allowlist, AI backend, API key,
+base URL, model, and custom command.
 
-- Connection host/port are stored in browser extension storage
-  (`chrome.storage.local`) and trigger `bridge:reconnect`.
-- Projects/SSH/AI settings read/write the bridge's `config.json` through the
-  WebSocket API (`config:get` / `config:save`). Saving requires the bridge to
-  have been started with a config file path (standalone CLI or IDE settings).
+- Host/port are stored locally in `chrome.storage.local`.
+- Project/SSH/AI settings sync with the bridge `config.json` via WebSocket
+  (`config:get` / `config:save`).
 - Project selection in the chatroom dropdown is per-tab and overrides URL
   matching.
 
-## Commands
+## Standalone bridge (without IDE)
+
+```bash
+npm run build:bridge
+node dist/bridge.cjs /path/to/workspace-or-config.json
+```
+
+`config.json` accepts `projects`, `sshAllowlist`, `aiBackend`, `aiBaseUrl`,
+`aiModel`, `aiCommand`, `apiKey`, and `backupDir`. `OPENAI_API_KEY` is used by
+the HTTP backend when set.
+
+## Development
 
 ```bash
 npm install
@@ -64,33 +99,7 @@ npm test                 # builds and runs all tests under test/
 npm run bridge -- /path/to/workspace-or-config.json
 ```
 
-## Standalone bridge (without IDE)
-
-```bash
-npm run build:bridge
-node dist/bridge.cjs /path/to/workspace-or-config.json
-```
-
-`config.json` accepts `projects`, `sshAllowlist`, `aiBackend`, `aiBaseUrl`,
-`aiModel`, `aiCommand`, `apiKey`, `backupDir` (same fields as IDE settings).
-`OPENAI_API_KEY` in the environment is used by the http backend.
-
-## Configuration
-
-IDE settings:
-
-- `pointedit.projects`: `[{ "id", "urlPattern", "root", "ssh": { "host", "path" } }]`
-- `pointedit.sshAllowlist`: allowed SSH hosts.
-- `pointedit.aiBackend`, `pointedit.aiBaseUrl`, `pointedit.aiModel`,
-  `pointedit.aiCommand`, `pointedit.previewWidth`, `pointedit.previewHeight`.
-
-AI adapter uses an API key (IDE SecretStorage or `config.json` `apiKey` or
-`OPENAI_API_KEY`) with OpenAI-compatible HTTP, or falls back to CLI backends
-(`opencode`, `antigravity`, `codex`, `custom`).
-
 ## Status
 
-Core logic, protocol, security checks, and tests pass (`npm test`). Chrome
-extension, floating chatroom, per-tab project selection, gear settings, bridge
-config sync, and Explain/Edit modes are implemented; see `docs/Plan.md` for
-remaining items and known limitations.
+Core logic, protocol, security checks, and tests pass (`npm test`). See
+[`docs/Plan.md`](docs/Plan.md) for roadmap items and known limitations.

@@ -12,3 +12,8 @@ tsconfig.json
 **/*.test.*
 **/*.map
 .gitignore
+.taste-skill/**
+site/**
+chrome-extension/**
+*.zip
+*.vsix

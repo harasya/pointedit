@@ -31,7 +31,7 @@ When the extension folder lives on the server:
 
 ```bash
 rsync -av --delete \
-  harasya@192.168.10.102:/mnt/external-data/projects/debug-webview/chrome-extension/ \
+  <user>@<server-ip>:/path/to/pointedit/chrome-extension/ \
   ~/pointedit-chrome-extension/
 ```
 
@@ -54,7 +54,7 @@ The standalone bridge (`dist/bridge.cjs`) reads a config file with `projects`,
 ### systemd user service (Linux server)
 
 ```bash
-cd /mnt/external-data/projects/debug-webview
+cd /path/to/pointedit
 npm run build:bridge   # regenerate dist/bridge.cjs after code changes
 
 cat > ~/.config/systemd/user/pointedit-bridge.service <<'UNIT'
@@ -64,8 +64,8 @@ After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=/mnt/external-data/projects/debug-webview
-ExecStart=/home/harasya/.local/bin/node dist/bridge.cjs /home/harasya/pointedit/config.json
+WorkingDirectory=/path/to/pointedit
+ExecStart=/usr/bin/env node dist/bridge.cjs $HOME/pointedit/config.json
 Restart=always
 RestartSec=3
 
@@ -90,13 +90,13 @@ key auth to the server.
 
 ```bash
 mkdir -p ~/Library/LaunchAgents
-cat > ~/Library/LaunchAgents/com.harasya.pointedit-tunnel.plist <<'PLIST'
+cat > ~/Library/LaunchAgents/com.example.pointedit-tunnel.plist <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
   "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>com.harasya.pointedit-tunnel</string>
+  <key>Label</key><string>com.example.pointedit-tunnel</string>
   <key>ProgramArguments</key>
   <array>
     <string>/usr/bin/ssh</string>
@@ -106,7 +106,7 @@ cat > ~/Library/LaunchAgents/com.harasya.pointedit-tunnel.plist <<'PLIST'
     <string>-o</string><string>ServerAliveInterval=30</string>
     <string>-o</string><string>ServerAliveCountMax=3</string>
     <string>-L</string><string>47611:127.0.0.1:47611</string>
-    <string>harasya@192.168.10.102</string>
+    <string><user>@<server-ip></string>
   </array>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
@@ -116,15 +116,15 @@ cat > ~/Library/LaunchAgents/com.harasya.pointedit-tunnel.plist <<'PLIST'
 </plist>
 PLIST
 
-plutil -lint ~/Library/LaunchAgents/com.harasya.pointedit-tunnel.plist   # must print OK
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.harasya.pointedit-tunnel.plist
+plutil -lint ~/Library/LaunchAgents/com.example.pointedit-tunnel.plist   # must print OK
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.pointedit-tunnel.plist
 ```
 
 Errors: `cat /tmp/pointedit-tunnel.err`. Unload:
-`launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.harasya.pointedit-tunnel.plist`.
+`launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.example.pointedit-tunnel.plist`.
 
 Temporary alternative (keep terminal open):
-`ssh -N -L 47611:127.0.0.1:47611 harasya@192.168.10.102`.
+`ssh -N -L 47611:127.0.0.1:47611 <user>@<server-ip>`.
 
 ## Daily flow
 

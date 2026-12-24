@@ -1,7 +1,7 @@
 {
   "name": "pointedit",
-  "displayName": "Pointedit",
-  "description": "Inspect page sections and let AI edit project source with diff approval.",
+  "displayName": "Pointedit \u2014 Visual AI Section Editor",
+  "description": "Click any live localhost section, chat with your AI backend, and apply unified diffs only after approval.",
   "version": "0.2.13",
   "publisher": "harasya",
   "icon": "media/icon.png",
@@ -115,5 +115,25 @@
     "@types/ws": "^8.5.10",
     "esbuild": "^0.24.0",
     "typescript": "^5.6.0"
-  }
+  },
+  "homepage": "https://pointedit.my.id/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/harasya/pointedit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/harasya/pointedit/issues"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "visual-editor",
+    "diff",
+    "inspector",
+    "localhost"
+  ],
+  "license": "MIT"
 }

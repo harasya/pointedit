@@ -2,8 +2,7 @@
 
 ## Flow
 
-1. User opens a page matching the content script (`localhost`, `127.0.0.1`,
-   `192.168.10.102`). The content script injects and heuristically lists section
+1. User opens a page matching the content script (`localhost`, `127.0.0.1`, or on demand on custom LAN/staging pages via `activeTab`). The content script injects and heuristically lists section
    candidates (`header`, `footer`, `section`, `main > *`, class containing
    section/hero/banner, direct body divs) that are wide/tall enough.
 2. Each candidate renders an outline plus a Chat badge. Clicking a badge opens
