@@ -30,33 +30,33 @@
   </div>
 </header>
 
-<main id="main" class="faq" style="padding-top: 5rem; padding-bottom: 5rem; max-width: 780px;">
+<main id="main" style="display: block; max-width: 780px; margin: 0 auto; padding: 5rem 1.5rem; line-height: 1.65;">
   <h1>Privacy Policy</h1>
   <p class="lead" style="margin-top: 0.75rem;">Effective date: December 25, 2026</p>
 
   <h2 style="margin-top: 2.5rem; font-size: 1.35rem;">No Pointedit tracking or cloud servers</h2>
-  <p>Pointedit does not operate a hosted backend, collect telemetry, run analytics, or transmit your code or browsing history to the extension author.</p>
+  <p style="margin-top: 0.5rem;">Pointedit does not operate a hosted backend, collect telemetry, run analytics, or transmit your code or browsing history to the extension author.</p>
 
   <h2 style="margin-top: 2rem; font-size: 1.35rem;">What stays on your machine</h2>
-  <ul>
-    <li><strong>Bridge connection:</strong> The Chrome extension connects only to the bridge host and port you configure (<code>127.0.0.1:47611</code> by default) using a per-session token.</li>
-    <li><strong>Extension storage:</strong> Your bridge host and port are stored locally in <code>chrome.storage.local</code> and are never synced to third parties.</li>
-    <li><strong>File edits and backups:</strong> Source files are only read or modified locally (or over an SSH host you explicitly allowlist) after you click <strong>Approve</strong>.</li>
+  <ul style="padding-left: 1.25rem; margin-top: 0.75rem;">
+    <li style="margin-bottom: 0.5rem;"><strong>Bridge connection:</strong> The Chrome extension connects only to the bridge host and port you configure (<code>127.0.0.1:47611</code> by default) using a per-session token.</li>
+    <li style="margin-bottom: 0.5rem;"><strong>Extension storage:</strong> Your bridge host and port are stored locally in <code>chrome.storage.local</code> and are never synced to third parties.</li>
+    <li style="margin-bottom: 0.5rem;"><strong>File edits and backups:</strong> Source files are only read or modified locally (or over an SSH host you explicitly allowlist) after you click <strong>Approve</strong>.</li>
   </ul>
 
   <h2 style="margin-top: 2rem; font-size: 1.35rem;">Your chosen AI backend</h2>
-  <p>When you send an Edit or Explain prompt, selected section metadata (HTML snippet, CSS selector, text preview, and candidate file context) is sent directly from your local bridge to the AI provider you configure (for example an OpenAI-compatible HTTP endpoint or a local CLI tool). Your API key stays in IDE SecretStorage, your environment, or your local <code>config.json</code>. Data handling by that provider is governed by your provider&rsquo;s privacy policy.</p>
+  <p style="margin-top: 0.5rem;">When you send an Edit or Explain prompt, selected section metadata (HTML snippet, CSS selector, text preview, and candidate file context) is sent directly from your local bridge to the AI provider you configure (for example an OpenAI-compatible HTTP endpoint or a local CLI tool). Your API key stays in IDE SecretStorage, your environment, or your local <code>config.json</code>. Data handling by that provider is governed by your provider&rsquo;s privacy policy.</p>
 
   <h2 style="margin-top: 2rem; font-size: 1.35rem;">Browser permissions</h2>
-  <ul>
-    <li><code>storage</code>: saves your bridge host and port locally.</li>
-    <li><code>activeTab</code> &amp; <code>scripting</code>: injects the inspector UI only on the active tab when you click the toolbar icon.</li>
-    <li><code>host_permissions</code>: limited to <code>http://localhost/*</code> and <code>http://127.0.0.1/*</code> by default.</li>
-    <li><code>optional_host_permissions</code>: requested only if you explicitly configure a non-local bridge host.</li>
+  <ul style="padding-left: 1.25rem; margin-top: 0.75rem;">
+    <li style="margin-bottom: 0.5rem;"><code>storage</code>: saves your bridge host and port locally.</li>
+    <li style="margin-bottom: 0.5rem;"><code>activeTab</code> &amp; <code>scripting</code>: injects the inspector UI only on the active tab when you click the toolbar icon.</li>
+    <li style="margin-bottom: 0.5rem;"><code>host_permissions</code>: limited to <code>http://localhost/*</code> and <code>http://127.0.0.1/*</code> by default.</li>
+    <li style="margin-bottom: 0.5rem;"><code>optional_host_permissions</code>: requested only if you explicitly configure a non-local bridge host.</li>
   </ul>
 
   <h2 style="margin-top: 2rem; font-size: 1.35rem;">Contact</h2>
-  <p>For privacy questions or reports, open an issue in the <a href="https://github.com/harasya/pointedit">Pointedit GitHub repository</a>.</p>
+  <p style="margin-top: 0.5rem;">For privacy questions or reports, open an issue in the <a href="https://github.com/harasya/pointedit">Pointedit GitHub repository</a>.</p>
 </main>
 
 <footer class="site-foot">
