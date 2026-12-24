@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pointedit Inspector",
-  "version": "0.2.13",
+  "version": "0.2.14",
   "description": "Select page sections and let AI edit source with diff approval.",
   "icons": {
     "16": "icons/icon16.png",

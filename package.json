@@ -2,7 +2,7 @@
   "name": "pointedit",
   "displayName": "Pointedit \u2014 Visual AI Section Editor",
   "description": "Click any live localhost section, chat with your AI backend, and apply unified diffs only after approval.",
-  "version": "0.2.13",
+  "version": "0.2.14",
   "publisher": "harasya",
   "icon": "media/icon.png",
   "engines": {
