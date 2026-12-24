@@ -41,8 +41,11 @@ Demo videos: [16:9 MP4](https://pointedit.my.id/demo/pointedit-demo-16x9.mp4) ·
    [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Harasya.pointedit)
    and open your web project folder. The bridge starts automatically on
    `127.0.0.1:47611`.
-2. Load `chrome-extension/` unpacked in Chrome/Chromium (`chrome://extensions` →
-   Developer mode → **Load unpacked**).
+2. Download `pointedit-chrome-extension-0.2.14.zip` from
+   [GitHub Releases](https://github.com/harasya/pointedit/releases/tag/v0.2.14),
+   unzip it, and load unpacked in Chrome/Chromium (`chrome://extensions` →
+   Developer mode → **Load unpacked**). (Cursor/VSCodium/Windsurf users can
+   also grab `pointedit-0.2.14.vsix` from the same release.)
 3. Configure your AI backend via VS Code settings (`pointedit.aiBackend`,
    `pointedit.aiBaseUrl`, `pointedit.aiModel`) or the gear (**⚙**) icon in the
    chatroom.
