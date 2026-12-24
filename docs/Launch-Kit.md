@@ -116,6 +116,7 @@ Record ONE real flow (`localhost` landing page → click Hero badge → type pro
 > Links:
 > - Site: https://pointedit.my.id/
 > - VS Code Marketplace: https://marketplace.visualstudio.com/items?itemName=Harasya.pointedit
+> - Open VSX (Cursor/Windsurf/VSCodium): https://open-vsx.org/extension/harasya/pointedit
 > - Source: https://github.com/harasya/pointedit
 >
 > Would love feedback on the section-detection heuristics and whether the standalone bridge or VS Code workflow feels cleaner to you.
@@ -163,6 +164,7 @@ Record ONE real flow (`localhost` landing page → click Hero badge → type pro
    `Free & open source:`
    `• Site: pointedit.my.id`
    `• VS Code: marketplace.visualstudio.com/items?itemName=Harasya.pointedit`
+   `• Open VSX: open-vsx.org/extension/harasya/pointedit`
    `• Source: github.com/harasya/pointedit`
 
 ---

@@ -4,7 +4,8 @@ Click any section on your live local page, attach a chat instruction, and let
 your AI backend propose a unified diff. **Nothing is written until you approve.**
 
 Website: [pointedit.my.id](https://pointedit.my.id/) ·
-[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Harasya.pointedit)
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Harasya.pointedit) ·
+[Open VSX](https://open-vsx.org/extension/harasya/pointedit)
 
 ![Pointedit demo: click a live section, chat instruction, approve unified diff](https://pointedit.my.id/demo/pointedit-demo.gif)
 
@@ -39,6 +40,8 @@ Demo videos: [16:9 MP4](https://pointedit.my.id/demo/pointedit-demo-16x9.mp4) ·
 
 1. Install **Pointedit** from the
    [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Harasya.pointedit)
+   or [Open VSX](https://open-vsx.org/extension/harasya/pointedit)
+   (Cursor, Windsurf, VSCodium)
    and open your web project folder. The bridge starts automatically on
    `127.0.0.1:47611`.
 2. Download `pointedit-chrome-extension-0.2.14.zip` from
